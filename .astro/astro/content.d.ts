@@ -162,6 +162,20 @@ declare module 'astro:content' {
   collection: "posts";
   data: InferEntrySchema<"posts">
 } & { render(): Render[".md"] };
+"llm-research/code-switching/index.md": {
+	id: "llm-research/code-switching/index.md";
+  slug: "llm-research/code-switching";
+  body: string;
+  collection: "posts";
+  data: InferEntrySchema<"posts">
+} & { render(): Render[".md"] };
+"llm-research/code-switching/前期调研.md": {
+	id: "llm-research/code-switching/前期调研.md";
+  slug: "llm-research/code-switching/前期调研";
+  body: string;
+  collection: "posts";
+  data: InferEntrySchema<"posts">
+} & { render(): Render[".md"] };
 "llm-research/cross-lingual-reasoning-distillation/figures/README.md": {
 	id: "llm-research/cross-lingual-reasoning-distillation/figures/README.md";
   slug: "llm-research/cross-lingual-reasoning-distillation/figures/readme";
@@ -270,6 +284,13 @@ declare module 'astro:content' {
 "llm-research/uncertainty-estimation/index.md": {
 	id: "llm-research/uncertainty-estimation/index.md";
   slug: "llm-research/uncertainty-estimation";
+  body: string;
+  collection: "posts";
+  data: InferEntrySchema<"posts">
+} & { render(): Render[".md"] };
+"llm-research/verl-opd-implementation/index.md": {
+	id: "llm-research/verl-opd-implementation/index.md";
+  slug: "llm-research/verl-opd-implementation";
   body: string;
   collection: "posts";
   data: InferEntrySchema<"posts">

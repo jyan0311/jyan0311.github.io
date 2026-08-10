@@ -752,6 +752,33 @@ a {
   overflow-wrap: anywhere;
 }
 
+@media (min-width: 1200px) and (max-width: 1639px) {
+  .article-layout {
+    grid-template-columns: 190px minmax(0, 700px);
+    gap: 32px;
+  }
+
+  .inline-citation {
+    left: calc(100% + 18px);
+    width: 160px;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1199px) {
+  .inline-citation {
+    position: static;
+    width: auto;
+    min-width: 0;
+    margin-top: 10px;
+    padding-left: 10px;
+  }
+
+  .table-row-citation {
+    margin-left: 0;
+  }
+}
+
 @media (max-width: 900px) {
   .topbar {
     align-items: flex-start;
@@ -767,6 +794,15 @@ a {
   .notes-layout,
   .article-layout {
     display: block;
+  }
+
+  .article-shell,
+  .article-layout,
+  .article-main,
+  .article-card,
+  .article-prose {
+    max-width: 100%;
+    overflow-x: hidden;
   }
 
   .hero {
