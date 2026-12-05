@@ -1,5 +1,7 @@
 # 笔记整理约定
 
+> Obsidian 侧的文件夹、属性与发布节奏见 **[obsidian-ip-system.md](./obsidian-ip-system.md)**；模板在 `docs/obsidian-templates/`。
+
 这个站点把 `src/content/posts/` 当成知识库入口，不是 `src/posts/`。研究主题由 `src/content/posts/` 下的第一级文件夹决定；每篇公开笔记建议保留一段 YAML frontmatter，页面会用它完成排序、关键词、系列归档和摘要展示。
 
 ```yaml
