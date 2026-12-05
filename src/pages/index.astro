@@ -19,7 +19,9 @@ import {
 
 const allPosts = (await getCollection('posts')).filter((post) => isPublicPost(post) && isRenderablePost(post));
 const posts = sortByDateDesc(allPosts);
-const postsBySlug = new Map(posts.map((post) => [post.slug, post]));
+const postsBySlug = new Map<string, (typeof posts)[number]>(
+  posts.map((post) => [post.slug, post]),
+);
 const featuredPosts = posts.filter((post) => post.data.featured).slice(0, 3);
 const recentPosts = posts.slice(0, 8);
 const topTopics = getTopicEntries(posts);
