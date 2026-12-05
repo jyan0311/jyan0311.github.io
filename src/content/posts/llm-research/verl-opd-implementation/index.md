@@ -13,7 +13,7 @@ draft: false
 
 ## 摘要
 
-[上一篇文章](/yangjian/posts/llm-research/on-policy-distillation/)讨论的是 OPD 的理论侧：为什么 on-policy，比静态 SFT 更接近学生真实推理状态；为什么 reverse KL、sampled-token reward、Top-k 近似和 KL 的梯度位置会改变算法含义。本文的任务不是再推一遍 KL，而是回答一个工程问题：**当我们说“在 verl 中实现 OPD”时，理论目标究竟经过哪些 teacher 请求、batch 字段、loss 计算图和调度机制，才真正变成一次学生模型参数更新？**
+[上一篇文章](/posts/llm-research/on-policy-distillation/)讨论的是 OPD 的理论侧：为什么 on-policy，比静态 SFT 更接近学生真实推理状态；为什么 reverse KL、sampled-token reward、Top-k 近似和 KL 的梯度位置会改变算法含义。本文的任务不是再推一遍 KL，而是回答一个工程问题：**当我们说“在 verl 中实现 OPD”时，理论目标究竟经过哪些 teacher 请求、batch 字段、loss 计算图和调度机制，才真正变成一次学生模型参数更新？**
 
 本文以 2026 年 8 月可见的 verl `main` 分支、官方 OPD 文档和源码为主线，并与 historical async GKD recipe、fully-async trainer、GKD、Thinking Machines OPD、KDRL、vOPD、TrOPD、TIP 等工作交叉核验。[^verl-opd-doc][^gkd][^tml-opd] 结论可以压缩成五句话：
 

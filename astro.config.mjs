@@ -8,7 +8,6 @@ import { rehypeStripCodeBackticks } from './src/plugins/rehype-strip-code-backti
 // https://astro.build/config
 export default defineConfig({
   site: 'https://jyan0311.github.io',
-  base: '/yangjian',
   integrations: [tailwind()],
   markdown: {
     remarkPlugins: [remarkGfm, remarkMath],

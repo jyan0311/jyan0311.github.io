@@ -12,7 +12,7 @@ draft: false
 
 因为长度限制，本篇是第一个引理的证明内容，全文包括5个引理和一个主定理。
 
-![APPO数学证明图示](/yangjian/images/image-6.png)
+![APPO数学证明图示](/images/image-6.png)
 
 #  假设
 
