@@ -40,7 +40,7 @@ const fallbackTags = allTags.filter((item: string) => item !== tag).slice(0, 18)
 <Layout title={`${tag} | ${siteIdentity.title}`} description={`标签 ${tag} 下的研究笔记。`}>
   <main class="site-shell">
     <header class="topbar">
-      <a class="brand" href={baseUrl}>{siteIdentity.brand}<span>Research</span></a>
+      <a class="brand" href={baseUrl}>{siteIdentity.name}<span>/</span>{siteIdentity.brand}</a>
       <nav class="nav-links" aria-label="主导航">
         <a href={baseUrl}>首页</a>
         <a href={`${baseUrl}#research`}>当前研究</a>

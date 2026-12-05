@@ -27,7 +27,7 @@ const baseUrl = basePath();
 <Layout title={`主题合集 | ${siteIdentity.title}`} description="按研究主题归档的笔记合集，承接首页当前研究线。">
   <main class="site-shell">
     <header class="topbar">
-      <a class="brand" href={baseUrl}>{siteIdentity.brand}<span>Research</span></a>
+      <a class="brand" href={baseUrl}>{siteIdentity.name}<span>/</span>{siteIdentity.brand}</a>
       <nav class="nav-links" aria-label="主导航">
         <a href={baseUrl}>首页</a>
         <a href={`${baseUrl}#research`}>当前研究</a>

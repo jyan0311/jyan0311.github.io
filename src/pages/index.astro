@@ -37,245 +37,168 @@ const focusTracks = researchTracks.map((track) => {
     .slice(0, 3);
   return { ...track, related };
 });
-
-const marqueeItems = [
-  ...siteIdentity.stack,
-  ...researchTracks.flatMap((track) => track.keywords),
-  'Research Notes',
-  'Open Lab',
-];
 ---
 
 <Layout title={siteIdentity.title} description={siteIdentity.description}>
-  <div class="stage">
-    <div class="stage-glow" aria-hidden="true"></div>
-    <div class="stage-grid" aria-hidden="true"></div>
-
-    <header class="topbar stage-topbar site-shell">
-      <a class="brand brand-light" href={baseUrl}>
+  <main class="site">
+    <header class="topbar site-shell">
+      <a class="brand" href={baseUrl}>
+        {siteIdentity.name}
+        <span>/</span>
         {siteIdentity.brand}
-        <span>Research</span>
       </a>
-      <nav class="nav-links nav-light" aria-label="主导航">
-        <a href="#research">当前研究</a>
-        <a href="#notes">笔记</a>
-        <a href="#topics">主题</a>
-        <a href={`${baseUrl}collections`}>合集</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#research">Research</a>
+        <a href="#notes">Notes</a>
+        <a href={`${baseUrl}collections`}>Collections</a>
         <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
       </nav>
     </header>
 
-    <section class="hero brand-hero site-shell" aria-label="个人品牌">
-      <div class="hero-copy hero-enter">
-        <div class="hero-kicker">
-          <p class="eyebrow light">{siteIdentity.role}</p>
-          <span class="live-pill">
-            <i></i>
-            LIVE · {activeCount} active lines
-          </span>
-        </div>
-
-        <p class="brand-mark">{siteIdentity.name}</p>
-        <h1 class="brand-name">{siteIdentity.brand}</h1>
-        <p class="brand-sub">{siteIdentity.heroLead}</p>
+    <section class="hero site-shell" aria-label="个人品牌">
+      <div class="hero-main">
+        <p class="mono-label">{siteIdentity.role}</p>
+        <h1>{siteIdentity.brand}</h1>
+        <p class="hero-lead">{siteIdentity.heroLead}</p>
+        <p class="hero-text">{siteIdentity.heroBody}</p>
 
         <p class="focus-line" aria-live="polite">
-          <span class="focus-label">Now focusing</span>
+          <span class="mono-label">Focus</span>
           <span
             class="focus-typed"
             data-lines={JSON.stringify(siteIdentity.rotatingFocus)}
           >{siteIdentity.rotatingFocus[0]}</span>
-          <span class="focus-caret" aria-hidden="true"></span>
         </p>
 
-        <p class="hero-text">{siteIdentity.heroBody}</p>
-
-        <div class="hero-actions">
-          <a class="button primary" href="#research">看当前研究</a>
-          <a class="button secondary on-dark" href="#notes">进入笔记库</a>
-          <a class="button ghost on-dark" href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
-        </div>
-
-        <div class="brand-meta light">
-          <span>{siteIdentity.location}</span>
-          <span>{siteIdentity.availability}</span>
-          <span>Updated {formatDate(latestPost?.data.date)}</span>
+        <div class="hero-links">
+          <a href="#research">Current research →</a>
+          <a href="#notes">Notes →</a>
+          <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub →</a>
         </div>
       </div>
 
-      <aside class="identity-board hero-enter delay" aria-label="身份面板">
-        <div class="identity-top">
-          <figure class="profile-photo">
-            <img
-              src={`${baseUrl}images/profile.jpg`}
-              alt="杨几安头像"
-              data-fallback={`${baseUrl}images/usagi-face.png`}
-            />
-            <span class="photo-ring" aria-hidden="true"></span>
-          </figure>
-          <div class="identity-copy">
-            <p class="identity-name">{siteIdentity.brand}</p>
-            <p class="identity-en">{siteIdentity.name}</p>
-            <p class="identity-role">{siteIdentity.role}</p>
-            <p class="profile-tagline">{siteIdentity.tagline}</p>
-          </div>
-        </div>
-
-        <div class="now-panel">
-          <div class="now-head">
-            <span class="eyebrow">Working on</span>
-            <span class="pulse-dot" aria-hidden="true"></span>
-          </div>
-          <ul class="now-list">
-            {focusTracks.map((track, index) => (
-              <li>
-                <a href={`#research-${track.id}`}>
-                  <span class="now-index">{String(index + 1).padStart(2, '0')}</span>
-                  <div>
-                    <strong>{track.title}</strong>
-                    <p>{track.question}</p>
-                  </div>
-                  <span class={`status-chip status-${track.status}`}>{statusLabel[track.status]}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <dl class="identity-stats">
+      <aside class="hero-side" aria-label="概览">
+        <figure class="avatar">
+          <img
+            src={`${baseUrl}images/profile.jpg`}
+            alt="杨几安"
+            data-fallback={`${baseUrl}images/usagi-face.png`}
+          />
+        </figure>
+        <p class="side-tagline">{siteIdentity.tagline}</p>
+        <dl class="stat-list">
           <div>
-            <dt>推进中</dt>
+            <dt>Active</dt>
             <dd>{activeCount}</dd>
           </div>
           <div>
-            <dt>公开笔记</dt>
+            <dt>Notes</dt>
             <dd>{posts.length}</dd>
           </div>
           <div>
-            <dt>主题域</dt>
+            <dt>Topics</dt>
             <dd>{topTopics.length}</dd>
           </div>
           <div>
-            <dt>研究线</dt>
-            <dd>{researchTracks.length}</dd>
+            <dt>Updated</dt>
+            <dd>{formatDate(latestPost?.data.date)}</dd>
           </div>
         </dl>
+        <p class="mono-label side-meta">
+          {siteIdentity.location}
+          <span>·</span>
+          {siteIdentity.availability}
+        </p>
+        <div class="stack-inline">
+          {siteIdentity.stack.map((item) => <span>{item}</span>)}
+        </div>
       </aside>
     </section>
 
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        {[...marqueeItems, ...marqueeItems].map((item) => (
-          <span>{item}</span>
-        ))}
-      </div>
-    </div>
-  </div>
-
-  <main class="page-body">
-    <section id="research" class="section-block research-section site-shell">
-      <div class="section-heading">
-        <p class="eyebrow">Current Research</p>
-        <h2>当前研究内容</h2>
-        <p>先看我现在在追什么；每条线下挂着对应的公开笔记，方便从问题跳进证据。</p>
+    <section id="research" class="section site-shell">
+      <div class="section-head">
+        <p class="mono-label">01 / Research</p>
+        <h2>当前研究</h2>
       </div>
 
-      <div class="research-grid">
+      <div class="track-list">
         {focusTracks.map((track, index) => (
-          <article class="research-card" id={`research-${track.id}`} data-status={track.status}>
-            <div class="research-card-top">
-              <div class="research-card-head">
-                <span class="research-index">{String(index + 1).padStart(2, '0')}</span>
-                <span class={`status-chip status-${track.status}`}>{statusLabel[track.status]}</span>
+          <article class="track-row" id={`research-${track.id}`} data-status={track.status}>
+            <div class="track-index">{String(index + 1).padStart(2, '0')}</div>
+            <div class="track-body">
+              <div class="track-title-row">
+                <h3>{track.title}</h3>
+                <span class="status">{statusLabel[track.status]}</span>
               </div>
-              <h3>{track.title}</h3>
-              <p class="research-question">{track.question}</p>
-              <p class="research-summary">{track.summary}</p>
-              <div class="research-keywords">
-                {track.keywords.map((keyword) => (
-                  <span>{keyword}</span>
-                ))}
+              <p class="track-question">{track.question}</p>
+              <p class="track-summary">{track.summary}</p>
+              <div class="chip-row">
+                {track.keywords.map((keyword) => <span>{keyword}</span>)}
               </div>
-            </div>
-
-            {track.related.length > 0 && (
-              <div class="research-related">
-                <p class="research-related-label">相关笔记</p>
-                <ul>
+              {track.related.length > 0 && (
+                <ul class="related-list">
                   {track.related.map((post) => (
                     <li>
                       <a href={getPostUrl(post)}>{post.data.title}</a>
                     </li>
                   ))}
                 </ul>
-              </div>
-            )}
+              )}
+            </div>
           </article>
         ))}
       </div>
     </section>
 
     {featuredPosts.length > 0 && (
-      <section class="section-block site-shell">
-        <div class="section-heading">
-          <p class="eyebrow">Featured Notes</p>
-          <h2>研究入口笔记</h2>
-          <p>适合作为某条研究线的起点；比最近更新列表更偏综述与主线。</p>
+      <section class="section site-shell">
+        <div class="section-head">
+          <p class="mono-label">02 / Featured</p>
+          <h2>入口笔记</h2>
         </div>
-        <div class="featured-grid">
+        <div class="feature-list">
           {featuredPosts.map((post) => (
-            <article class="note-card featured-card">
-              <div class="note-meta">
-                <time>{formatDate(post.data.date)}</time>
-                <span>{post.data.tags[0]}</span>
-              </div>
-              <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
-              <p>{getPostDescription(post)}</p>
-            </article>
+            <a class="feature-row" href={getPostUrl(post)}>
+              <span class="mono-label">{formatDate(post.data.date)}</span>
+              <strong>{post.data.title}</strong>
+              <span>{getPostDescription(post)}</span>
+            </a>
           ))}
         </div>
       </section>
     )}
 
-    <section id="topics" class="section-block site-shell">
-      <div class="section-heading">
-        <div class="section-heading-row">
-          <div>
-            <p class="eyebrow">Map</p>
-            <h2>研究主题地图</h2>
-          </div>
-          <a class="section-link" href={`${baseUrl}collections`}>全部合集 →</a>
+    <section id="topics" class="section site-shell">
+      <div class="section-head section-head-row">
+        <div>
+          <p class="mono-label">03 / Map</p>
+          <h2>主题</h2>
         </div>
-        <p>按主题归档的笔记库；用来回溯某条线是怎么长出来的。</p>
+        <a class="text-link" href={`${baseUrl}collections`}>All collections →</a>
       </div>
-      <div class="topic-grid">
+      <div class="topic-list">
         {topTopics.map(([topic, group]) => (
-          <a class="topic-card" href={`${baseUrl}collections#${encodeURIComponent(topic)}`}>
+          <a class="topic-row" href={`${baseUrl}collections#${encodeURIComponent(topic)}`}>
             <span>{topic}</span>
-            <strong>{group.length} 篇</strong>
-            <small>{group[0].data.title}</small>
+            <span class="mono-label">{group.length}</span>
           </a>
         ))}
       </div>
     </section>
 
-    <section id="notes" class="section-block notes-layout site-shell">
-      <div class="section-heading sticky-heading">
-        <p class="eyebrow">Lab Notes</p>
-        <h2>最近研究笔记</h2>
-        <p>按更新时间排列。它们是研究过程的证据，而不是主页的全部内容。</p>
+    <section id="notes" class="section site-shell">
+      <div class="section-head">
+        <p class="mono-label">04 / Notes</p>
+        <h2>最近笔记</h2>
       </div>
-
       <div class="note-list">
         {recentPosts.map((post) => (
           <article class="note-row">
-            <div class="note-row-date">
-              <time>{formatDate(post.data.date)}</time>
-            </div>
+            <time class="mono-label">{formatDate(post.data.date)}</time>
             <div>
-              <div class="note-tags">
+              <div class="chip-row compact">
                 <span class="topic-pill">{getPrimaryTopic(post)}</span>
-                {getPostTags(post).slice(0, 3).map((tag) => (
+                {getPostTags(post).slice(0, 2).map((tag) => (
                   <a href={getTagUrl(tag)}>{tag}</a>
                 ))}
               </div>
@@ -287,11 +210,10 @@ const marqueeItems = [
       </div>
     </section>
 
-    <section id="tags" class="section-block site-shell">
-      <div class="section-heading">
-        <p class="eyebrow">Index</p>
-        <h2>关键词索引</h2>
-        <p>可复用概念标签；主题分类和系列归档放在合集页。</p>
+    <section id="tags" class="section site-shell">
+      <div class="section-head">
+        <p class="mono-label">05 / Index</p>
+        <h2>关键词</h2>
       </div>
       <div class="tag-cloud">
         {tags.map(({ tag, count }) => (
@@ -301,20 +223,18 @@ const marqueeItems = [
     </section>
 
     <footer class="site-footer site-shell">
-      <p>{siteIdentity.name} · Research Workbench</p>
+      <span class="mono-label">{siteIdentity.name}</span>
       <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
     </footer>
   </main>
 </Layout>
 
 <script>
-  document.querySelectorAll<HTMLImageElement>('.profile-photo img[data-fallback]').forEach((image) => {
+  document.querySelectorAll<HTMLImageElement>('.avatar img[data-fallback]').forEach((image) => {
     image.addEventListener('error', () => {
       const fallback = image.dataset.fallback;
       if (!fallback || image.src.endsWith(fallback)) return;
       image.src = fallback;
-      image.alt = '个人照片占位图';
-      image.closest('.profile-photo')?.classList.add('is-fallback');
     }, { once: true });
   });
 
@@ -323,38 +243,17 @@ const marqueeItems = [
     try {
       const lines = JSON.parse(typed.dataset.lines) as string[];
       let index = 0;
-      let char = 0;
-      let deleting = false;
-
-      const tick = () => {
-        const current = lines[index] ?? '';
-        if (!deleting) {
-          typed.textContent = current.slice(0, char);
-          char += 1;
-          if (char > current.length) {
-            deleting = true;
-            window.setTimeout(tick, 1800);
-            return;
-          }
-          window.setTimeout(tick, 42);
-          return;
-        }
-
-        char -= 1;
-        typed.textContent = current.slice(0, Math.max(char, 0));
-        if (char < 0) {
-          deleting = false;
-          index = (index + 1) % lines.length;
-          char = 0;
-          window.setTimeout(tick, 280);
-          return;
-        }
-        window.setTimeout(tick, 24);
+      const cycle = () => {
+        index = (index + 1) % lines.length;
+        typed.style.opacity = '0';
+        window.setTimeout(() => {
+          typed.textContent = lines[index] ?? '';
+          typed.style.opacity = '1';
+        }, 180);
       };
-
-      window.setTimeout(tick, 700);
+      window.setInterval(cycle, 3200);
     } catch {
-      // keep static first line
+      // keep first line
     }
   }
 </script>
