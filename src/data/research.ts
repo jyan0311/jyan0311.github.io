@@ -1,5 +1,5 @@
 /**
- * 首页「当前研究」配置。
+ * 首页「当前研究」与个人品牌配置。
  * 改这里就能更新落地页标题区与研究展示，不必碰页面结构。
  */
 export type ResearchTrack = {
@@ -21,10 +21,24 @@ export const siteIdentity = {
   description:
     '杨几安的研究主页：展示当前在推进的 LLM 蒸馏、跨语言推理与量化研究，并用公开笔记记录实验与复盘。',
   github: 'https://github.com/jyan0311',
+  location: 'Melbourne / Remote',
+  availability: 'Open to research collab',
   tagline: '当前在推进的问题，比已经写完的笔记更重要。',
-  heroLead: '把正在做的研究摊开：问题、进展，以及背后的实验笔记。',
+  heroLead: '研究，被摊开成可追踪的工作台。',
   heroBody:
-    '这里不是静态作品集，而是一份持续更新的研究工作台。上面放我此刻真正在追的问题；下面用笔记、复现和失败记录把证据留下来。',
+    '我做 LLM 蒸馏、跨语言推理和量化研究。这个主页不是静态简历，而是我正在推进的问题、进展，以及背后的实验笔记。',
+  rotatingFocus: [
+    '跨语言蒸馏 · OPD / Code-Switching',
+    'LLM 驱动的 Alpha 因子挖掘',
+    '研究型多智能体与证据链',
+    'verl 上的可复现蒸馏实验',
+  ],
+  stack: ['Python', 'PyTorch', 'verl', 'Qlib', 'LLM Distillation', 'Astro'],
+  links: [
+    { label: 'GitHub', href: 'https://github.com/jyan0311' },
+    { label: 'Notes', href: '#notes' },
+    { label: 'Collections', href: '/collections' },
+  ],
 };
 
 export const researchTracks: ResearchTrack[] = [

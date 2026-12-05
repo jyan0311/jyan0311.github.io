@@ -51,31 +51,108 @@ const focusTracks = researchTracks.map((track) => {
       </nav>
     </header>
 
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">{siteIdentity.role}</p>
-        <h1>{siteIdentity.heroLead}</h1>
+    <section class="hero brand-hero" aria-label="个人品牌">
+      <div class="hero-atmosphere" aria-hidden="true">
+        <span class="orbit-ring orbit-a"></span>
+        <span class="orbit-ring orbit-b"></span>
+        <span class="orbit-dot d1"></span>
+        <span class="orbit-dot d2"></span>
+        <span class="orbit-dot d3"></span>
+      </div>
+
+      <div class="hero-copy hero-enter">
+        <div class="hero-kicker">
+          <p class="eyebrow">{siteIdentity.role}</p>
+          <span class="live-pill">
+            <i></i>
+            LIVE · {researchTracks.filter((track) => track.status === 'active').length} active lines
+          </span>
+        </div>
+
+        <p class="brand-mark">{siteIdentity.name}</p>
+        <h1 class="brand-name">{siteIdentity.brand}</h1>
+
+        <p class="focus-line" aria-live="polite">
+          <span class="focus-label">Now focusing</span>
+          <span
+            class="focus-typed"
+            data-lines={JSON.stringify(siteIdentity.rotatingFocus)}
+          >{siteIdentity.rotatingFocus[0]}</span>
+          <span class="focus-caret" aria-hidden="true"></span>
+        </p>
+
         <p class="hero-text">{siteIdentity.heroBody}</p>
+
         <div class="hero-actions">
           <a class="button primary" href="#research">看当前研究</a>
           <a class="button secondary" href="#notes">进入笔记库</a>
+          <a class="button ghost" href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+
+        <div class="brand-meta">
+          <span>{siteIdentity.location}</span>
+          <span>{siteIdentity.availability}</span>
+          <span>Updated {formatDate(latestPost?.data.date)}</span>
+        </div>
+
+        <div class="focus-rail" aria-label="研究焦点快捷入口">
+          {focusTracks.map((track) => (
+            <a class="focus-chip" href={`#research-${track.id}`} data-status={track.status}>
+              <span class={`status-dot status-${track.status}`}></span>
+              <strong>{track.title}</strong>
+              <small>{statusLabel[track.status]}</small>
+            </a>
+          ))}
         </div>
       </div>
 
-      <aside class="profile-panel" aria-label="研究概览">
-        <figure class="profile-photo">
-          <img
-            src={`${baseUrl}images/profile.jpg`}
-            alt="杨几安的个人照片"
-            data-fallback={`${baseUrl}images/usagi-face.png`}
-          />
-          <figcaption>{siteIdentity.name}</figcaption>
-        </figure>
-        <p class="profile-tagline">{siteIdentity.tagline}</p>
-        <dl>
+      <aside class="identity-board hero-enter delay" aria-label="身份面板">
+        <div class="identity-top">
+          <figure class="profile-photo">
+            <img
+              src={`${baseUrl}images/profile.jpg`}
+              alt="杨几安头像"
+              data-fallback={`${baseUrl}images/usagi-face.png`}
+            />
+          </figure>
+          <div class="identity-copy">
+            <p class="identity-name">{siteIdentity.brand}</p>
+            <p class="identity-en">{siteIdentity.name}</p>
+            <p class="identity-role">{siteIdentity.role}</p>
+            <p class="profile-tagline">{siteIdentity.tagline}</p>
+          </div>
+        </div>
+
+        <div class="now-panel">
+          <div class="now-head">
+            <span class="eyebrow">Working on</span>
+            <span class="pulse-dot" aria-hidden="true"></span>
+          </div>
+          <ul class="now-list">
+            {focusTracks.map((track) => (
+              <li>
+                <a href={`#research-${track.id}`}>
+                  <span class={`status-chip status-${track.status}`}>{statusLabel[track.status]}</span>
+                  <div>
+                    <strong>{track.title}</strong>
+                    <p>{track.question}</p>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="stack-row" aria-label="工具栈">
+          {siteIdentity.stack.map((item) => (
+            <span>{item}</span>
+          ))}
+        </div>
+
+        <dl class="identity-stats">
           <div>
             <dt>推进中</dt>
-            <dd>{researchTracks.filter((track) => track.status === 'active').length} 条线</dd>
+            <dd>{researchTracks.filter((track) => track.status === 'active').length}</dd>
           </div>
           <div>
             <dt>公开笔记</dt>
@@ -86,8 +163,8 @@ const focusTracks = researchTracks.map((track) => {
             <dd>{topTopics.length}</dd>
           </div>
           <div>
-            <dt>最近更新</dt>
-            <dd>{formatDate(latestPost?.data.date)}</dd>
+            <dt>研究线</dt>
+            <dd>{researchTracks.length}</dd>
           </div>
         </dl>
       </aside>
@@ -102,7 +179,7 @@ const focusTracks = researchTracks.map((track) => {
 
       <div class="research-grid">
         {focusTracks.map((track) => (
-          <article class="research-card" data-status={track.status}>
+          <article class="research-card" id={`research-${track.id}`} data-status={track.status}>
             <div class="research-card-top">
               <span class={`status-chip status-${track.status}`}>{statusLabel[track.status]}</span>
               <h3>{track.title}</h3>
@@ -229,4 +306,44 @@ const focusTracks = researchTracks.map((track) => {
       image.closest('.profile-photo')?.classList.add('is-fallback');
     }, { once: true });
   });
+
+  const typed = document.querySelector<HTMLElement>('.focus-typed');
+  if (typed?.dataset.lines) {
+    try {
+      const lines = JSON.parse(typed.dataset.lines) as string[];
+      let index = 0;
+      let char = lines[0]?.length ?? 0;
+      let deleting = false;
+
+      const tick = () => {
+        const current = lines[index] ?? '';
+        if (!deleting && char <= current.length) {
+          typed.textContent = current.slice(0, char);
+          char += 1;
+          if (char > current.length) {
+            deleting = true;
+            window.setTimeout(tick, 1800);
+            return;
+          }
+          window.setTimeout(tick, 42);
+          return;
+        }
+
+        typed.textContent = current.slice(0, Math.max(char, 0));
+        char -= 1;
+        if (char < 0) {
+          deleting = false;
+          index = (index + 1) % lines.length;
+          char = 0;
+          window.setTimeout(tick, 280);
+          return;
+        }
+        window.setTimeout(tick, 24);
+      };
+
+      window.setTimeout(tick, 700);
+    } catch {
+      // keep static first line
+    }
+  }
 </script>
