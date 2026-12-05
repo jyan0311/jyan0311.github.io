@@ -28,6 +28,7 @@ const topTopics = getTopicEntries(posts);
 const tags = getNavigationTags(posts);
 const latestPost = posts[0];
 const baseUrl = basePath();
+const activeCount = researchTracks.filter((track) => track.status === 'active').length;
 
 const focusTracks = researchTracks.map((track) => {
   const related = track.relatedSlugs
@@ -36,13 +37,26 @@ const focusTracks = researchTracks.map((track) => {
     .slice(0, 3);
   return { ...track, related };
 });
+
+const marqueeItems = [
+  ...siteIdentity.stack,
+  ...researchTracks.flatMap((track) => track.keywords),
+  'Research Notes',
+  'Open Lab',
+];
 ---
 
 <Layout title={siteIdentity.title} description={siteIdentity.description}>
-  <main class="site-shell">
-    <header class="topbar">
-      <a class="brand" href={baseUrl}>{siteIdentity.brand}<span>Research</span></a>
-      <nav class="nav-links" aria-label="主导航">
+  <div class="stage">
+    <div class="stage-glow" aria-hidden="true"></div>
+    <div class="stage-grid" aria-hidden="true"></div>
+
+    <header class="topbar stage-topbar site-shell">
+      <a class="brand brand-light" href={baseUrl}>
+        {siteIdentity.brand}
+        <span>Research</span>
+      </a>
+      <nav class="nav-links nav-light" aria-label="主导航">
         <a href="#research">当前研究</a>
         <a href="#notes">笔记</a>
         <a href="#topics">主题</a>
@@ -51,26 +65,19 @@ const focusTracks = researchTracks.map((track) => {
       </nav>
     </header>
 
-    <section class="hero brand-hero" aria-label="个人品牌">
-      <div class="hero-atmosphere" aria-hidden="true">
-        <span class="orbit-ring orbit-a"></span>
-        <span class="orbit-ring orbit-b"></span>
-        <span class="orbit-dot d1"></span>
-        <span class="orbit-dot d2"></span>
-        <span class="orbit-dot d3"></span>
-      </div>
-
+    <section class="hero brand-hero site-shell" aria-label="个人品牌">
       <div class="hero-copy hero-enter">
         <div class="hero-kicker">
-          <p class="eyebrow">{siteIdentity.role}</p>
+          <p class="eyebrow light">{siteIdentity.role}</p>
           <span class="live-pill">
             <i></i>
-            LIVE · {researchTracks.filter((track) => track.status === 'active').length} active lines
+            LIVE · {activeCount} active lines
           </span>
         </div>
 
         <p class="brand-mark">{siteIdentity.name}</p>
         <h1 class="brand-name">{siteIdentity.brand}</h1>
+        <p class="brand-sub">{siteIdentity.heroLead}</p>
 
         <p class="focus-line" aria-live="polite">
           <span class="focus-label">Now focusing</span>
@@ -85,24 +92,14 @@ const focusTracks = researchTracks.map((track) => {
 
         <div class="hero-actions">
           <a class="button primary" href="#research">看当前研究</a>
-          <a class="button secondary" href="#notes">进入笔记库</a>
-          <a class="button ghost" href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
+          <a class="button secondary on-dark" href="#notes">进入笔记库</a>
+          <a class="button ghost on-dark" href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
         </div>
 
-        <div class="brand-meta">
+        <div class="brand-meta light">
           <span>{siteIdentity.location}</span>
           <span>{siteIdentity.availability}</span>
           <span>Updated {formatDate(latestPost?.data.date)}</span>
-        </div>
-
-        <div class="focus-rail" aria-label="研究焦点快捷入口">
-          {focusTracks.map((track) => (
-            <a class="focus-chip" href={`#research-${track.id}`} data-status={track.status}>
-              <span class={`status-dot status-${track.status}`}></span>
-              <strong>{track.title}</strong>
-              <small>{statusLabel[track.status]}</small>
-            </a>
-          ))}
         </div>
       </div>
 
@@ -114,6 +111,7 @@ const focusTracks = researchTracks.map((track) => {
               alt="杨几安头像"
               data-fallback={`${baseUrl}images/usagi-face.png`}
             />
+            <span class="photo-ring" aria-hidden="true"></span>
           </figure>
           <div class="identity-copy">
             <p class="identity-name">{siteIdentity.brand}</p>
@@ -129,30 +127,25 @@ const focusTracks = researchTracks.map((track) => {
             <span class="pulse-dot" aria-hidden="true"></span>
           </div>
           <ul class="now-list">
-            {focusTracks.map((track) => (
+            {focusTracks.map((track, index) => (
               <li>
                 <a href={`#research-${track.id}`}>
-                  <span class={`status-chip status-${track.status}`}>{statusLabel[track.status]}</span>
+                  <span class="now-index">{String(index + 1).padStart(2, '0')}</span>
                   <div>
                     <strong>{track.title}</strong>
                     <p>{track.question}</p>
                   </div>
+                  <span class={`status-chip status-${track.status}`}>{statusLabel[track.status]}</span>
                 </a>
               </li>
             ))}
           </ul>
         </div>
 
-        <div class="stack-row" aria-label="工具栈">
-          {siteIdentity.stack.map((item) => (
-            <span>{item}</span>
-          ))}
-        </div>
-
         <dl class="identity-stats">
           <div>
             <dt>推进中</dt>
-            <dd>{researchTracks.filter((track) => track.status === 'active').length}</dd>
+            <dd>{activeCount}</dd>
           </div>
           <div>
             <dt>公开笔记</dt>
@@ -170,7 +163,17 @@ const focusTracks = researchTracks.map((track) => {
       </aside>
     </section>
 
-    <section id="research" class="section-block research-section">
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        {[...marqueeItems, ...marqueeItems].map((item) => (
+          <span>{item}</span>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <main class="page-body">
+    <section id="research" class="section-block research-section site-shell">
       <div class="section-heading">
         <p class="eyebrow">Current Research</p>
         <h2>当前研究内容</h2>
@@ -178,10 +181,13 @@ const focusTracks = researchTracks.map((track) => {
       </div>
 
       <div class="research-grid">
-        {focusTracks.map((track) => (
+        {focusTracks.map((track, index) => (
           <article class="research-card" id={`research-${track.id}`} data-status={track.status}>
             <div class="research-card-top">
-              <span class={`status-chip status-${track.status}`}>{statusLabel[track.status]}</span>
+              <div class="research-card-head">
+                <span class="research-index">{String(index + 1).padStart(2, '0')}</span>
+                <span class={`status-chip status-${track.status}`}>{statusLabel[track.status]}</span>
+              </div>
               <h3>{track.title}</h3>
               <p class="research-question">{track.question}</p>
               <p class="research-summary">{track.summary}</p>
@@ -210,7 +216,7 @@ const focusTracks = researchTracks.map((track) => {
     </section>
 
     {featuredPosts.length > 0 && (
-      <section class="section-block">
+      <section class="section-block site-shell">
         <div class="section-heading">
           <p class="eyebrow">Featured Notes</p>
           <h2>研究入口笔记</h2>
@@ -231,7 +237,7 @@ const focusTracks = researchTracks.map((track) => {
       </section>
     )}
 
-    <section id="topics" class="section-block">
+    <section id="topics" class="section-block site-shell">
       <div class="section-heading">
         <div class="section-heading-row">
           <div>
@@ -253,7 +259,7 @@ const focusTracks = researchTracks.map((track) => {
       </div>
     </section>
 
-    <section id="notes" class="section-block notes-layout">
+    <section id="notes" class="section-block notes-layout site-shell">
       <div class="section-heading sticky-heading">
         <p class="eyebrow">Lab Notes</p>
         <h2>最近研究笔记</h2>
@@ -281,7 +287,7 @@ const focusTracks = researchTracks.map((track) => {
       </div>
     </section>
 
-    <section id="tags" class="section-block">
+    <section id="tags" class="section-block site-shell">
       <div class="section-heading">
         <p class="eyebrow">Index</p>
         <h2>关键词索引</h2>
@@ -293,6 +299,11 @@ const focusTracks = researchTracks.map((track) => {
         ))}
       </div>
     </section>
+
+    <footer class="site-footer site-shell">
+      <p>{siteIdentity.name} · Research Workbench</p>
+      <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
+    </footer>
   </main>
 </Layout>
 
@@ -312,12 +323,12 @@ const focusTracks = researchTracks.map((track) => {
     try {
       const lines = JSON.parse(typed.dataset.lines) as string[];
       let index = 0;
-      let char = lines[0]?.length ?? 0;
+      let char = 0;
       let deleting = false;
 
       const tick = () => {
         const current = lines[index] ?? '';
-        if (!deleting && char <= current.length) {
+        if (!deleting) {
           typed.textContent = current.slice(0, char);
           char += 1;
           if (char > current.length) {
@@ -329,8 +340,8 @@ const focusTracks = researchTracks.map((track) => {
           return;
         }
 
-        typed.textContent = current.slice(0, Math.max(char, 0));
         char -= 1;
+        typed.textContent = current.slice(0, Math.max(char, 0));
         if (char < 0) {
           deleting = false;
           index = (index + 1) % lines.length;
