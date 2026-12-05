@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import { siteIdentity } from '../../data/research';
 import {
   basePath,
   formatDate,
@@ -30,9 +31,10 @@ const visibleHeadings = headings.filter((heading) => heading.depth > 1 && headin
 
   <main class="article-shell">
     <header class="topbar article-topbar">
-      <a class="brand" href={baseUrl}>杨几安</a>
+      <a class="brand" href={baseUrl}>{siteIdentity.brand}<span>Research</span></a>
       <nav class="nav-links" aria-label="主导航">
         <a href={baseUrl}>首页</a>
+        <a href={`${baseUrl}#research`}>当前研究</a>
         <a href={`${baseUrl}collections`}>合集</a>
         <a href={`${baseUrl}#notes`}>笔记</a>
       </nav>

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import { researchTracks, siteIdentity, statusLabel } from '../data/research';
 import {
   basePath,
   formatDate,
@@ -18,75 +19,123 @@ import {
 
 const allPosts = (await getCollection('posts')).filter((post) => isPublicPost(post) && isRenderablePost(post));
 const posts = sortByDateDesc(allPosts);
+const postsBySlug = new Map(posts.map((post) => [post.slug, post]));
 const featuredPosts = posts.filter((post) => post.data.featured).slice(0, 3);
 const recentPosts = posts.slice(0, 8);
 const topTopics = getTopicEntries(posts);
 const tags = getNavigationTags(posts);
 const latestPost = posts[0];
-const activeSince = posts[posts.length - 1];
 const baseUrl = basePath();
+
+const focusTracks = researchTracks.map((track) => {
+  const related = track.relatedSlugs
+    .map((slug) => postsBySlug.get(slug))
+    .filter((post): post is (typeof posts)[number] => Boolean(post))
+    .slice(0, 3);
+  return { ...track, related };
+});
 ---
 
-<Layout title="杨几安的研究主页" description="杨几安的个人主页、研究笔记与量化/LLM 数字花园。">
+<Layout title={siteIdentity.title} description={siteIdentity.description}>
   <main class="site-shell">
     <header class="topbar">
-      <a class="brand" href={baseUrl}>杨几安</a>
+      <a class="brand" href={baseUrl}>{siteIdentity.brand}<span>Research</span></a>
       <nav class="nav-links" aria-label="主导航">
+        <a href="#research">当前研究</a>
         <a href="#notes">笔记</a>
         <a href="#topics">主题</a>
-        <a href="#tags">标签</a>
-        <a href="https://github.com/pangxianyuy" target="_blank" rel="noreferrer">GitHub</a>
+        <a href={`${baseUrl}collections`}>合集</a>
+        <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
       </nav>
     </header>
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">Monash AI Student · LLM · Quant Research</p>
-        <h1>把研究、实验和代码复盘整理成可继续生长的知识库。</h1>
-        <p class="hero-text">
-          这里主要记录 LLM 推理与蒸馏、量化研究、Qlib 回测系统、多智能体框架，以及科研竞赛中的实验复盘。页面的目标不是可爱装饰，而是让笔记更容易被重新找到、串起来、继续写下去。
-        </p>
+        <p class="eyebrow">{siteIdentity.role}</p>
+        <h1>{siteIdentity.heroLead}</h1>
+        <p class="hero-text">{siteIdentity.heroBody}</p>
         <div class="hero-actions">
-          <a class="button primary" href="#notes">浏览最新笔记</a>
-          <a class="button secondary" href={`${baseUrl}collections`}>查看主题合集</a>
+          <a class="button primary" href="#research">看当前研究</a>
+          <a class="button secondary" href="#notes">进入笔记库</a>
         </div>
       </div>
 
-      <aside class="profile-panel" aria-label="主页概览">
+      <aside class="profile-panel" aria-label="研究概览">
         <figure class="profile-photo">
           <img
             src={`${baseUrl}images/profile.jpg`}
             alt="杨几安的个人照片"
             data-fallback={`${baseUrl}images/usagi-face.png`}
           />
-          <figcaption>JiAn Yang</figcaption>
+          <figcaption>{siteIdentity.name}</figcaption>
         </figure>
+        <p class="profile-tagline">{siteIdentity.tagline}</p>
         <dl>
           <div>
-            <dt>笔记总数</dt>
+            <dt>推进中</dt>
+            <dd>{researchTracks.filter((track) => track.status === 'active').length} 条线</dd>
+          </div>
+          <div>
+            <dt>公开笔记</dt>
             <dd>{posts.length}</dd>
           </div>
           <div>
-            <dt>主题数</dt>
+            <dt>主题域</dt>
             <dd>{topTopics.length}</dd>
           </div>
           <div>
-            <dt>最新更新</dt>
+            <dt>最近更新</dt>
             <dd>{formatDate(latestPost?.data.date)}</dd>
-          </div>
-          <div>
-            <dt>开始整理</dt>
-            <dd>{formatDate(activeSince?.data.date)}</dd>
           </div>
         </dl>
       </aside>
     </section>
 
+    <section id="research" class="section-block research-section">
+      <div class="section-heading">
+        <p class="eyebrow">Current Research</p>
+        <h2>当前研究内容</h2>
+        <p>先看我现在在追什么；每条线下挂着对应的公开笔记，方便从问题跳进证据。</p>
+      </div>
+
+      <div class="research-grid">
+        {focusTracks.map((track) => (
+          <article class="research-card" data-status={track.status}>
+            <div class="research-card-top">
+              <span class={`status-chip status-${track.status}`}>{statusLabel[track.status]}</span>
+              <h3>{track.title}</h3>
+              <p class="research-question">{track.question}</p>
+              <p class="research-summary">{track.summary}</p>
+              <div class="research-keywords">
+                {track.keywords.map((keyword) => (
+                  <span>{keyword}</span>
+                ))}
+              </div>
+            </div>
+
+            {track.related.length > 0 && (
+              <div class="research-related">
+                <p class="research-related-label">相关笔记</p>
+                <ul>
+                  {track.related.map((post) => (
+                    <li>
+                      <a href={getPostUrl(post)}>{post.data.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
     {featuredPosts.length > 0 && (
       <section class="section-block">
         <div class="section-heading">
-          <p class="eyebrow">Featured</p>
-          <h2>优先阅读</h2>
+          <p class="eyebrow">Featured Notes</p>
+          <h2>研究入口笔记</h2>
+          <p>适合作为某条研究线的起点；比最近更新列表更偏综述与主线。</p>
         </div>
         <div class="featured-grid">
           {featuredPosts.map((post) => (
@@ -105,8 +154,14 @@ const baseUrl = basePath();
 
     <section id="topics" class="section-block">
       <div class="section-heading">
-        <p class="eyebrow">Map</p>
-        <h2>按研究主题进入</h2>
+        <div class="section-heading-row">
+          <div>
+            <p class="eyebrow">Map</p>
+            <h2>研究主题地图</h2>
+          </div>
+          <a class="section-link" href={`${baseUrl}collections`}>全部合集 →</a>
+        </div>
+        <p>按主题归档的笔记库；用来回溯某条线是怎么长出来的。</p>
       </div>
       <div class="topic-grid">
         {topTopics.map(([topic, group]) => (
@@ -121,9 +176,9 @@ const baseUrl = basePath();
 
     <section id="notes" class="section-block notes-layout">
       <div class="section-heading sticky-heading">
-        <p class="eyebrow">Latest</p>
-        <h2>最近笔记</h2>
-        <p>按更新时间排列，适合快速回到正在推进的问题。</p>
+        <p class="eyebrow">Lab Notes</p>
+        <h2>最近研究笔记</h2>
+        <p>按更新时间排列。它们是研究过程的证据，而不是主页的全部内容。</p>
       </div>
 
       <div class="note-list">
@@ -151,7 +206,7 @@ const baseUrl = basePath();
       <div class="section-heading">
         <p class="eyebrow">Index</p>
         <h2>关键词索引</h2>
-        <p>这里保留可复用的概念标签；主题分类和系列归档放在合集页里。</p>
+        <p>可复用概念标签；主题分类和系列归档放在合集页。</p>
       </div>
       <div class="tag-cloud">
         {tags.map(({ tag, count }) => (

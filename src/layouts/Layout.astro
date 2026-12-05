@@ -7,17 +7,21 @@ interface Props {
 }
 
 const { 
-  title = "USAGI'S GARDEN",
-  description = "A chaotic digital garden by a Monash AI student."
+  title = "JiAn Yang · 研究主页",
+  description = "杨几安的研究主页：展示当前在推进的 LLM 蒸馏、跨语言推理与量化研究，并用公开笔记记录实验与复盘。"
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="zh-CN" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="JiAn Yang" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <title>{title}</title>
 

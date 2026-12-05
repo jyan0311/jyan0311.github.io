@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import { siteIdentity } from '../../data/research';
 import {
   basePath,
   formatDate,
@@ -36,12 +37,13 @@ const relatedTags = getNavigationTags(posts, 18).filter(({ tag: item }) => item 
 const fallbackTags = allTags.filter((item: string) => item !== tag).slice(0, 18);
 ---
 
-<Layout title={`${tag} | 杨几安的研究主页`} description={`标签 ${tag} 下的研究笔记。`}>
+<Layout title={`${tag} | ${siteIdentity.title}`} description={`标签 ${tag} 下的研究笔记。`}>
   <main class="site-shell">
     <header class="topbar">
-      <a class="brand" href={baseUrl}>杨几安</a>
+      <a class="brand" href={baseUrl}>{siteIdentity.brand}<span>Research</span></a>
       <nav class="nav-links" aria-label="主导航">
         <a href={baseUrl}>首页</a>
+        <a href={`${baseUrl}#research`}>当前研究</a>
         <a href={`${baseUrl}collections`}>合集</a>
         <a href={`${baseUrl}#tags`}>标签</a>
       </nav>

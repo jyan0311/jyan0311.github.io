@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import { siteIdentity } from '../data/research';
 import {
   basePath,
   formatDate,
@@ -23,20 +24,21 @@ const groupedPosts = getTopicEntries(posts).map(([topic, topicPosts]) => ({
 const baseUrl = basePath();
 ---
 
-<Layout title="主题合集 | 杨几安的研究主页" description="按主题整理的研究笔记合集。">
+<Layout title={`主题合集 | ${siteIdentity.title}`} description="按研究主题归档的笔记合集，承接首页当前研究线。">
   <main class="site-shell">
     <header class="topbar">
-      <a class="brand" href={baseUrl}>杨几安</a>
+      <a class="brand" href={baseUrl}>{siteIdentity.brand}<span>Research</span></a>
       <nav class="nav-links" aria-label="主导航">
         <a href={baseUrl}>首页</a>
+        <a href={`${baseUrl}#research`}>当前研究</a>
         <a href={`${baseUrl}#notes`}>笔记</a>
-        <a href={`${baseUrl}#tags`}>标签</a>
+        <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
       </nav>
     </header>
 
     <section class="page-hero">
       <p class="eyebrow">Collections</p>
-      <h1>主题合集</h1>
+      <h1>研究主题合集</h1>
       <p>把零散笔记按研究问题重新归档。每个主题下按时间倒序排列，方便从最新实验回溯到基础材料。</p>
     </section>
 
