@@ -30,12 +30,30 @@ const postsBySlug = new Map<string, (typeof posts)[number]>(
   posts.map((post) => [post.slug, post]),
 );
 const featuredPosts = posts.filter((post) => post.data.featured).slice(0, 4);
-const recentPosts = posts.slice(0, 8);
+const featuredSlugs = new Set(featuredPosts.map((post) => post.slug));
+const recentPosts = posts.filter((post) => !featuredSlugs.has(post.slug)).slice(0, 6);
 const topTopics = getTopicEntries(posts);
 const tags = getNavigationTags(posts);
 const latestPost = posts[0];
 const baseUrl = basePath();
 const activeCount = researchTracks.filter((track) => track.status === 'active').length;
+
+const topicInterests: Record<string, string[]> = {
+  'LLM 研究': ['LLM Distillation', 'Cross-lingual Reasoning'],
+  '论文阅读': ['LLM Distillation', 'Cross-lingual Reasoning'],
+  '量化研究': ['Quant Research'],
+  'Qlib 回测系统': ['Quant Research'],
+  '多智能体': ['Multi-Agent'],
+};
+
+const projectInterests: Record<string, string[]> = {
+  truthLLM: ['LLM Distillation'],
+  TOLD: ['LLM Distillation', 'Cross-lingual Reasoning'],
+  factorsInvest: ['Quant Research'],
+  AwesomeDistillation: ['LLM Distillation'],
+};
+
+const noteInterests = (post: (typeof posts)[number]) => topicInterests[getPrimaryTopic(post)] ?? [];
 
 const focusTracks = researchTracks.map((track) => {
   const related = track.relatedSlugs
@@ -45,26 +63,22 @@ const focusTracks = researchTracks.map((track) => {
   return { ...track, related };
 });
 
-const newsDate = (date?: string) => {
+const displayDate = (date?: string) => {
   const formatted = formatDate(date);
   if (formatted === 'Undated') return formatted;
   return formatted.replaceAll('/', '.');
 };
-
-const newsItems = recentPosts.slice(0, 5).map((post) => ({
-  date: newsDate(post.data.date),
-  title: post.data.title,
-  href: getPostUrl(post),
-  topic: getPrimaryTopic(post),
-}));
 ---
 
 <Layout title={siteIdentity.title} description={siteIdentity.description}>
+  <div class="reading-progress" id="home-progress"></div>
   <SiteHeader current="about" />
 
-  <div class="academic-shell site-shell">
+  <div class="home-stage site-shell">
+    <div class="home-lead">
+    <div class="home-intro">
     <aside class="profile-rail" aria-label="个人简介">
-      <figure class="profile-photo">
+      <figure class="profile-photo" data-avatar-easter tabindex="0" aria-label="头像，连续点击可解锁隐藏提示">
         <img
           src={`${baseUrl}images/profile.jpg`}
           alt="杨几安"
@@ -74,37 +88,58 @@ const newsItems = recentPosts.slice(0, 5).map((post) => ({
       <h2 class="profile-name">{siteIdentity.name}</h2>
       <p class="profile-cn">{siteIdentity.brand}</p>
       <p class="profile-role">{siteIdentity.role}</p>
-      <p class="profile-interests">{siteIdentity.interests.join(' · ')}</p>
+      <ul class="profile-interests">
+        {siteIdentity.interests.map((interest) => <li>{interest}</li>)}
+      </ul>
 
-      <ul class="profile-meta">
-        <li>{siteIdentity.location}</li>
-        <li>{siteIdentity.availability}</li>
+      <ul class="profile-urls">
         <li>
+          <span class="profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11zm0-8.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+          </span>
+          {siteIdentity.location}
+        </li>
+        <li>
+          <span class="profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-4.2 3.2A.7.7 0 0 1 4 18.6V6.5z"/></svg>
+          </span>
+          {siteIdentity.availability}
+        </li>
+        <li>
+          <span class="profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c2-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+          </span>
           <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
         </li>
         <li>
-          <a href={`${baseUrl}collections`}>Research notes</a>
+          <span class="profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 4h9.5A2.5 2.5 0 0 1 18 6.5V20l-4.2-2.4L9.5 20V6.5A2.5 2.5 0 0 0 7 4H6zm0 0v14"/></svg>
+          </span>
+          <a href={`${baseUrl}collections`}>Notes</a>
+          <span class="profile-count">{posts.length}</span>
+        </li>
+        <li>
+          <span class="profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14l-7-3-7 3V5a2 2 0 0 1 2-2z"/></svg>
+          </span>
+          Topics
+          <span class="profile-count">{topTopics.length}</span>
+        </li>
+        <li>
+          <span class="profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3.5 14.4 9l5.8.5-4.4 3.8 1.4 5.6L12 16.3 6.8 18.9l1.4-5.6L3.8 9.5 9.6 9z"/></svg>
+          </span>
+          Active tracks
+          <span class="profile-count">{activeCount}</span>
+        </li>
+        <li>
+          <span class="profile-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 4h10v3H7zm-2 5h14v11H5zm3 3h8v2H8z"/></svg>
+          </span>
+          Updated
+          <span class="profile-count">{displayDate(latestPost?.data.date)}</span>
         </li>
       </ul>
-
-      <dl class="profile-stats">
-        <div>
-          <dt>Notes</dt>
-          <dd>{posts.length}</dd>
-        </div>
-        <div>
-          <dt>Topics</dt>
-          <dd>{topTopics.length}</dd>
-        </div>
-        <div>
-          <dt>Active</dt>
-          <dd>{activeCount}</dd>
-        </div>
-        <div>
-          <dt>Updated</dt>
-          <dd>{newsDate(latestPost?.data.date)}</dd>
-        </div>
-      </dl>
 
       <div class="stack-inline">
         {siteIdentity.stack.map((item) => <span>{item}</span>)}
@@ -113,101 +148,68 @@ const newsItems = recentPosts.slice(0, 5).map((post) => ({
 
     <main class="academic-main">
       <section id="about-me" class="about-block">
-        <p class="about-kicker">About me</p>
-        <p class="about-intro">{siteIdentity.about}</p>
+        <p class="page-intro">{siteIdentity.about}</p>
 
-        <p class="mono-label">Research interests</p>
+        <p class="interest-label">Research interests</p>
         <div class="interest-pills" aria-label="按研究方向筛选">
-          {siteIdentity.interests.map((interest) => (
-            <button type="button" data-interest={interest}>{interest}</button>
+          {siteIdentity.interests.map((interest, index) => (
+            <button type="button" class={`interest-tag interest-tag--${index}`} data-interest={interest}>{interest}</button>
           ))}
         </div>
-        <p class="filter-hint" id="filter-hint">点选兴趣可筛选下方研究线。再点一次取消。</p>
-
-        <div class="callout">
-          <p class="mono-label">Long-term interest</p>
-          <h1>{siteIdentity.longTermTitle}</h1>
-          <p>{siteIdentity.longTerm}</p>
-          <p class="callout-links">
-            {focusTracks.map((track, index) => (
-              <>
-                {index > 0 && <span class="sep"> / </span>}
-                <a href={`#research-${track.id}`}>{track.title}</a>
-              </>
-            ))}
-          </p>
-        </div>
       </section>
+    </main>
+    </div>
 
-      <section id="news" class="section">
-        <div class="section-head">
-          <p class="mono-label">News</p>
-          <h2>动态</h2>
-        </div>
-        <ul class="news-list">
-          {newsItems.map((item) => (
-            <li>
-              <time>{item.date}</time>
-              <div>
-                <a href={item.href}>{item.title}</a>
-                <span class="news-topic">{item.topic}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div class="research-outlook">
+        <p class="interest-label">Long-term interest</p>
+        <h1>{siteIdentity.longTermTitle}</h1>
+        <p>{siteIdentity.longTerm}</p>
+      </div>
+    </div>
 
-      <section id="research" class="section">
+      <div class="home-orbit" aria-hidden="true">
+        <canvas data-orbit></canvas>
+      </div>
+
+      <section id="research" class="section home-research">
         <div class="section-head">
-          <p class="mono-label">Research</p>
-          <h2>当前研究</h2>
+          <h2>Research</h2>
         </div>
-        <div class="pub-list" id="research-list">
+        <div class="track-grid" id="research-list">
           {focusTracks.map((track) => (
             <article
-              class="pub-card"
+              class="track-tile"
               id={`research-${track.id}`}
               data-status={track.status}
               data-interests={track.interests.join('|')}
             >
               <div class="pub-badges">
-                <span data-status={track.status}>{statusLabel[track.status]}</span>
+                <span class="venue-badge" data-status={track.status}>{statusLabel[track.status]}</span>
                 <span>{track.keywords[0]}</span>
               </div>
               <h3>{track.title}</h3>
               <p class="pub-question">{track.question}</p>
-              <p>{track.summary}</p>
               <div class="chip-row">
-                {track.keywords.map((keyword) => <span>{keyword}</span>)}
+                {track.keywords.slice(0, 3).map((keyword) => <span>{keyword}</span>)}
               </div>
-              {track.related.length > 0 && (
-                <ul class="related-list">
-                  {track.related.map((post) => (
-                    <li>
-                      <a href={getPostUrl(post)}>{post.data.title}</a>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </article>
           ))}
         </div>
-        <p class="filter-empty" id="filter-empty" hidden>没有匹配这条兴趣的研究线。</p>
       </section>
+  </div>
 
+  <div class="home-rest site-shell">
+    <main class="academic-main">
       <section id="notes" class="section">
         <div class="section-head section-head-row">
-          <div>
-            <p class="mono-label">Notes</p>
-            <h2>精选笔记</h2>
-          </div>
-          <a class="text-link" href={`${baseUrl}collections`}>All collections →</a>
+          <h2>Notes</h2>
+          <a class="text-link" href={`${baseUrl}collections`}>Collections</a>
         </div>
         <div class="pub-list">
           {featuredPosts.map((post) => (
-            <article class="pub-card">
+            <article class="pub-card" data-interests={noteInterests(post).join('|')}>
               <div class="pub-badges">
-                <span>{newsDate(post.data.date)}</span>
+                <span class="venue-badge">{displayDate(post.data.date)}</span>
                 <span>{getPrimaryTopic(post)}</span>
               </div>
               <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
@@ -221,33 +223,34 @@ const newsItems = recentPosts.slice(0, 5).map((post) => ({
           ))}
         </div>
 
-        <div class="note-list recent-notes">
-          {recentPosts.map((post) => (
-            <article class="note-row">
-              <time class="mono-label">{formatDate(post.data.date)}</time>
-              <div>
-                <div class="chip-row compact">
-                  <span class="topic-pill">{getPrimaryTopic(post)}</span>
-                  {getPostTags(post).slice(0, 2).map((tag) => (
-                    <a href={getTagUrl(tag)}>{tag}</a>
-                  ))}
+        {recentPosts.length > 0 && (
+          <div class="note-list recent-notes">
+            {recentPosts.map((post) => (
+              <article class="note-row" data-interests={noteInterests(post).join('|')}>
+                <time class="mono-label">{formatDate(post.data.date)}</time>
+                <div>
+                  <div class="chip-row compact">
+                    <span class="topic-pill">{getPrimaryTopic(post)}</span>
+                    {getPostTags(post).slice(0, 2).map((tag) => (
+                      <a href={getTagUrl(tag)}>{tag}</a>
+                    ))}
+                  </div>
+                  <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
+                  <p>{getPostDescription(post)}</p>
                 </div>
-                <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
-                <p>{getPostDescription(post)}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <section id="projects" class="section">
         <div class="section-head">
-          <p class="mono-label">Projects</p>
-          <h2>项目与代码</h2>
+          <h2>Projects</h2>
         </div>
         <div class="project-grid">
           {siteProjects.map((project) => (
-            <article class="project-card">
+            <article class="project-card" data-interests={(projectInterests[project.title] ?? []).join('|')}>
               <p class="mono-label">{project.venue}</p>
               <h3>{project.title}</h3>
               <p>{project.summary}</p>
@@ -256,7 +259,7 @@ const newsItems = recentPosts.slice(0, 5).map((post) => ({
               </div>
               <p class="pub-links">
                 {project.links.map((link) => (
-                  <a href={link.href} target="_blank" rel="noreferrer">{link.label} →</a>
+                  <a href={link.href} target="_blank" rel="noreferrer">{link.label}</a>
                 ))}
               </p>
             </article>
@@ -266,8 +269,7 @@ const newsItems = recentPosts.slice(0, 5).map((post) => ({
 
       <section id="education" class="section">
         <div class="section-head">
-          <p class="mono-label">Education</p>
-          <h2>教育</h2>
+          <h2>Education</h2>
         </div>
         <div class="edu-list">
           {siteEducation.map((item) => (
@@ -285,8 +287,7 @@ const newsItems = recentPosts.slice(0, 5).map((post) => ({
 
       <section id="topics" class="section">
         <div class="section-head">
-          <p class="mono-label">Map</p>
-          <h2>主题</h2>
+          <h2>Topics</h2>
         </div>
         <div class="topic-list">
           {topTopics.map(([topic, group]) => (
@@ -300,8 +301,7 @@ const newsItems = recentPosts.slice(0, 5).map((post) => ({
 
       <section id="tags" class="section">
         <div class="section-head">
-          <p class="mono-label">Index</p>
-          <h2>关键词</h2>
+          <h2>Tags</h2>
         </div>
         <div class="tag-cloud">
           {tags.map(({ tag, count }) => (
@@ -311,10 +311,15 @@ const newsItems = recentPosts.slice(0, 5).map((post) => ({
       </section>
 
       <footer class="site-footer">
-        <span class="mono-label">{siteIdentity.name} · Research notes</span>
+        <span>{siteIdentity.name}</span>
         <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
       </footer>
     </main>
+  </div>
+
+  <div class="achievement-toast" data-achievement-toast hidden>
+    <strong>Usagi mode</strong>
+    <span>连续点了三次头像。</span>
   </div>
 </Layout>
 
@@ -327,26 +332,35 @@ const newsItems = recentPosts.slice(0, 5).map((post) => ({
     }, { once: true });
   });
 
+  const progressBar = document.getElementById('home-progress');
+  const updateProgress = () => {
+    if (!progressBar) return;
+    const scrollTop = document.documentElement.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    progressBar.style.width = height > 0 ? `${(scrollTop / height) * 100}%` : '0%';
+  };
+  updateProgress();
+  window.addEventListener('scroll', updateProgress, { passive: true });
+
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('.interest-pills [data-interest]')];
-  const cards = [...document.querySelectorAll<HTMLElement>('#research-list .pub-card')];
-  const empty = document.querySelector<HTMLElement>('#filter-empty');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-interests]')];
   let activeInterest = '';
 
   const applyFilter = (interest: string) => {
     activeInterest = interest;
-    let visible = 0;
     cards.forEach((card) => {
       const interests = (card.dataset.interests ?? '').split('|').filter(Boolean);
-      const show = !interest || interests.includes(interest);
-      card.hidden = !show;
-      if (show) visible += 1;
+      const muted = Boolean(interest) && !interests.includes(interest);
+      card.classList.toggle('is-interest-muted', muted);
     });
     buttons.forEach((button) => {
       const selected = button.dataset.interest === interest && Boolean(interest);
-      button.classList.toggle('active', selected);
+      button.classList.toggle('is-active', selected);
       button.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
-    if (empty) empty.hidden = visible !== 0;
+    if (interest) {
+      document.getElementById('research')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   };
 
   buttons.forEach((button) => {
@@ -356,4 +370,169 @@ const newsItems = recentPosts.slice(0, 5).map((post) => ({
       applyFilter(activeInterest === interest ? '' : interest);
     });
   });
+
+  const orbit = document.querySelector<HTMLCanvasElement>('[data-orbit]');
+  if (orbit) {
+    const context = orbit.getContext('2d');
+    const desktop = window.matchMedia('(min-width: 901px)');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '30, 63, 102';
+    const pointer = { x: 0.5, y: 0.5 };
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let started = performance.now();
+
+    const resizeOrbit = () => {
+      if (!context || !desktop.matches) return;
+      const host = orbit.parentElement ?? orbit;
+      const rect = host.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      orbit.width = Math.max(1, Math.floor(width * ratio));
+      orbit.height = Math.max(1, Math.floor(height * ratio));
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+
+    const drawOrbit = (now: number) => {
+      if (!context || !desktop.matches || width < 8 || height < 8) return;
+      const time = reduceMotion.matches ? 0 : (now - started) / 1000;
+      context.clearRect(0, 0, width, height);
+
+      const cx = width * (0.62 + (pointer.x - 0.5) * 0.05);
+      const cy = height * (0.42 + (pointer.y - 0.5) * 0.08);
+      const rings = [
+        { rx: width * 0.44, ry: Math.max(22, height * 0.36), spin: 0.18, tilt: -0.28 },
+        { rx: width * 0.32, ry: Math.max(16, height * 0.26), spin: -0.27, tilt: 0.42 },
+        { rx: width * 0.2, ry: Math.max(12, height * 0.17), spin: 0.41, tilt: -0.12 },
+      ];
+
+      const wash = context.createRadialGradient(cx, cy, 8, cx, cy, Math.max(width, height) * 0.48);
+      wash.addColorStop(0, `rgba(${accent}, 0.07)`);
+      wash.addColorStop(1, `rgba(${accent}, 0)`);
+      context.fillStyle = wash;
+      context.fillRect(0, 0, width, height);
+
+      for (let i = 0; i < 42; i += 1) {
+        const x = ((i * 97) % 1000) / 1000 * width + Math.sin(time * 0.22 + i) * 10;
+        const y = ((i * 53) % 1000) / 1000 * height + Math.cos(time * 0.18 + i * 0.7) * 8;
+        context.fillStyle = i % 5 === 0 ? `rgba(${accent}, 0.28)` : 'rgba(28, 25, 23, 0.12)';
+        context.fillRect(x, y, 1.2, 1.2);
+      }
+
+      context.strokeStyle = `rgba(${accent}, 0.14)`;
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(cx, 8);
+      context.lineTo(cx, height - 8);
+      context.moveTo(cx - width * 0.46, cy);
+      context.lineTo(cx + width * 0.42, cy);
+      context.stroke();
+
+      rings.forEach((ring, index) => {
+        context.save();
+        context.translate(cx, cy);
+        context.rotate(ring.tilt + time * ring.spin * 0.15);
+        context.beginPath();
+        context.ellipse(0, 0, ring.rx, ring.ry, 0, 0, Math.PI * 2);
+        context.strokeStyle = `rgba(${accent}, ${0.3 + index * 0.06})`;
+        context.lineWidth = index === 0 ? 1.15 : 1;
+        context.stroke();
+        if (index === 0) {
+          for (let tick = 0; tick < 28; tick += 1) {
+            const angle = tick * (Math.PI * 2 / 28) + time * 0.08;
+            const inner = tick % 7 === 0 ? 0.94 : 0.97;
+            context.beginPath();
+            context.moveTo(Math.cos(angle) * ring.rx * inner, Math.sin(angle) * ring.ry * inner);
+            context.lineTo(Math.cos(angle) * ring.rx * 1.03, Math.sin(angle) * ring.ry * 1.03);
+            context.strokeStyle = `rgba(${accent}, 0.3)`;
+            context.stroke();
+          }
+        }
+        context.restore();
+      });
+
+      for (let i = 0; i < 12; i += 1) {
+        const ring = rings[i % rings.length];
+        const speed = 0.32 + (i % 3) * 0.11;
+        const angle = time * speed + i * 0.72;
+        const tilt = ring.tilt + time * ring.spin * 0.15;
+        const place = (a: number) => ({
+          x: cx + Math.cos(a) * ring.rx * Math.cos(tilt) - Math.sin(a) * ring.ry * Math.sin(tilt),
+          y: cy + Math.cos(a) * ring.rx * Math.sin(tilt) + Math.sin(a) * ring.ry * Math.cos(tilt),
+        });
+        const head = place(angle);
+        const tail = place(angle - 0.28);
+        context.beginPath();
+        context.moveTo(tail.x, tail.y);
+        context.lineTo(head.x, head.y);
+        context.strokeStyle = `rgba(${accent}, 0.3)`;
+        context.lineWidth = 1;
+        context.stroke();
+        context.beginPath();
+        context.arc(head.x, head.y, i % 4 === 0 ? 2.4 : 1.5, 0, Math.PI * 2);
+        context.fillStyle = i % 2 === 0 ? `rgba(${accent}, 0.74)` : 'rgba(28, 25, 23, 0.38)';
+        context.fill();
+      }
+
+      const scan = ((time * 28) % (width + 80)) - 40;
+      const gradient = context.createLinearGradient(scan - 28, 0, scan + 28, 0);
+      gradient.addColorStop(0, `rgba(${accent}, 0)`);
+      gradient.addColorStop(0.5, `rgba(${accent}, 0.18)`);
+      gradient.addColorStop(1, `rgba(${accent}, 0)`);
+      context.fillStyle = gradient;
+      context.fillRect(scan - 28, 0, 56, height);
+
+      if (!reduceMotion.matches) frame = window.requestAnimationFrame(drawOrbit);
+    };
+
+    const startOrbit = () => {
+      window.cancelAnimationFrame(frame);
+      if (!desktop.matches) return;
+      resizeOrbit();
+      started = performance.now();
+      drawOrbit(started);
+    };
+
+    startOrbit();
+    desktop.addEventListener('change', startOrbit);
+    window.addEventListener('resize', startOrbit);
+    window.addEventListener('pointermove', (event) => {
+      pointer.x = event.clientX / window.innerWidth;
+      pointer.y = event.clientY / window.innerHeight;
+    }, { passive: true });
+  }
+
+  const avatar = document.querySelector<HTMLElement>('[data-avatar-easter]');
+  const toast = document.querySelector<HTMLElement>('[data-achievement-toast]');
+  if (avatar && toast) {
+    let taps = 0;
+    let tapTimer = 0;
+    let resetTimer = 0;
+    const unlock = () => {
+      taps = 0;
+      window.clearTimeout(tapTimer);
+      window.clearTimeout(resetTimer);
+      toast.hidden = false;
+      requestAnimationFrame(() => toast.classList.add('is-visible'));
+      resetTimer = window.setTimeout(() => {
+        toast.classList.remove('is-visible');
+        window.setTimeout(() => {
+          toast.hidden = true;
+        }, 240);
+      }, 2800);
+    };
+    avatar.addEventListener('click', () => {
+      taps += 1;
+      window.clearTimeout(tapTimer);
+      if (taps >= 3) {
+        unlock();
+        return;
+      }
+      tapTimer = window.setTimeout(() => {
+        taps = 0;
+      }, 650);
+    });
+  }
 </script>

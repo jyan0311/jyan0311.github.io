@@ -3,7 +3,7 @@ import { siteIdentity } from '../data/research';
 import { basePath } from '../lib/posts';
 
 interface Props {
-  current?: 'about' | 'research' | 'news' | 'notes' | 'projects' | 'education' | 'collections';
+  current?: 'about' | 'research' | 'notes' | 'projects' | 'education' | 'collections';
 }
 
 const { current } = Astro.props;
@@ -14,18 +14,56 @@ const baseUrl = basePath();
   <div class="site-shell site-header-inner">
     <a class="brand" href={baseUrl}>
       {siteIdentity.name}
-      <span>/</span>
-      {siteIdentity.brand}
     </a>
     <nav class="nav-links" aria-label="主导航">
-      <a class={current === 'about' ? 'active' : ''} href={`${baseUrl}#about-me`}>About</a>
-      <a class={current === 'research' ? 'active' : ''} href={`${baseUrl}#research`}>Research</a>
-      <a class={current === 'news' ? 'active' : ''} href={`${baseUrl}#news`}>News</a>
-      <a class={current === 'notes' ? 'active' : ''} href={`${baseUrl}#notes`}>Notes</a>
-      <a class={current === 'projects' ? 'active' : ''} href={`${baseUrl}#projects`}>Projects</a>
-      <a class={current === 'education' ? 'active' : ''} href={`${baseUrl}#education`}>Education</a>
+      <a class={current === 'about' ? 'active' : ''} data-nav="about-me" href={`${baseUrl}#about-me`}>About</a>
+      <a class={current === 'research' ? 'active' : ''} data-nav="research" href={`${baseUrl}#research`}>Research</a>
+      <a class={current === 'notes' ? 'active' : ''} data-nav="notes" href={`${baseUrl}#notes`}>Notes</a>
+      <a class={current === 'projects' ? 'active' : ''} data-nav="projects" href={`${baseUrl}#projects`}>Projects</a>
+      <a class={current === 'education' ? 'active' : ''} data-nav="education" href={`${baseUrl}#education`}>Education</a>
       <a class={current === 'collections' ? 'active' : ''} href={`${baseUrl}collections`}>Collections</a>
       <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
+      <button class="command-toggle" type="button" data-command-open>
+        Search
+        <kbd>/</kbd>
+      </button>
     </nav>
   </div>
 </header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav-links a[data-nav]')];
+  const sections = navLinks
+    .map((link) => document.getElementById(link.dataset.nav ?? ''))
+    .filter((section): section is HTMLElement => Boolean(section));
+
+  if (sections.length) {
+    const setActive = (id: string) => {
+      navLinks.forEach((link) => {
+        link.classList.toggle('active', link.dataset.nav === id);
+      });
+    };
+
+    const updateActive = () => {
+      let current = sections[0].id;
+      const offset = (header?.offsetHeight ?? 64) + 140;
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= offset) current = section.id;
+      }
+      setActive(current);
+    };
+
+    updateActive();
+    window.addEventListener('scroll', updateActive, { passive: true });
+    document.addEventListener('scroll', updateActive, { passive: true, capture: true });
+    window.addEventListener('hashchange', updateActive);
+  }
+
+  const syncHeaderHeight = () => {
+    if (!header) return;
+    document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
+  };
+  syncHeaderHeight();
+  window.addEventListener('resize', syncHeaderHeight);
+</script>

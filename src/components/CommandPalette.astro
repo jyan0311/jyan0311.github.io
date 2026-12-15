@@ -1,0 +1,223 @@
+---
+import { getCollection } from 'astro:content';
+import { siteIdentity, siteProjects, researchTracks } from '../data/research';
+import {
+  basePath,
+  getPostDescription,
+  getPostTags,
+  getPostUrl,
+  getPrimaryTopic,
+  getTagUrl,
+  getTopicEntries,
+  isPublicPost,
+  isRenderablePost,
+} from '../lib/posts';
+
+const posts = (await getCollection('posts')).filter((post) => isPublicPost(post) && isRenderablePost(post));
+const topics = getTopicEntries(posts);
+const baseUrl = basePath();
+
+const items = [
+  { title: 'About', href: `${baseUrl}#about-me`, type: 'section', keywords: 'about 简介' },
+  { title: 'Research', href: `${baseUrl}#research`, type: 'section', keywords: 'research 研究' },
+  { title: 'Notes', href: `${baseUrl}#notes`, type: 'section', keywords: 'notes 笔记' },
+  { title: 'Projects', href: `${baseUrl}#projects`, type: 'section', keywords: 'projects 项目' },
+  { title: 'Education', href: `${baseUrl}#education`, type: 'section', keywords: 'education 教育' },
+  { title: 'Collections', href: `${baseUrl}collections`, type: 'section', keywords: 'collections 合集' },
+  { title: 'GitHub', href: siteIdentity.github, type: 'profile', keywords: 'github jyan0311' },
+  ...researchTracks.map((track) => ({
+    title: track.title,
+    href: `${baseUrl}#research-${track.id}`,
+    type: 'section',
+    keywords: `${track.question} ${track.keywords.join(' ')} ${track.interests.join(' ')}`,
+  })),
+  ...siteProjects.map((project) => ({
+    title: project.title,
+    href: project.links[0]?.href ?? siteIdentity.github,
+    type: 'project',
+    keywords: `${project.venue} ${project.summary} ${project.tags.join(' ')}`,
+  })),
+  ...topics.map(([topic]) => ({
+    title: topic,
+    href: `${baseUrl}collections#${encodeURIComponent(topic)}`,
+    type: 'section',
+    keywords: `topic collection ${topic}`,
+  })),
+  ...posts.map((post) => ({
+    title: post.data.title,
+    href: getPostUrl(post),
+    type: 'note',
+    keywords: `${getPrimaryTopic(post)} ${getPostTags(post).join(' ')} ${getPostDescription(post)}`,
+  })),
+  ...[...new Set(posts.flatMap((post) => getPostTags(post)))].slice(0, 40).map((tag) => ({
+    title: tag,
+    href: getTagUrl(tag),
+    type: 'section',
+    keywords: `tag ${tag}`,
+  })),
+];
+
+const payload = JSON.stringify(items).replace(/</g, '\\u003c');
+---
+
+<div class="command-palette" id="site-search" hidden data-command-palette>
+  <div class="command-palette__backdrop" data-command-close></div>
+  <div class="command-palette__dialog" role="dialog" aria-modal="true" aria-labelledby="command-title">
+    <p class="command-palette__title" id="command-title">搜索本站</p>
+    <div class="command-palette__input-wrap">
+      <input
+        class="command-palette__input"
+        type="search"
+        placeholder="笔记、研究线、项目、标签"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+    <div class="command-palette__results" role="listbox"></div>
+    <p class="command-palette__footer"><kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>Esc</kbd> 关闭</p>
+  </div>
+</div>
+
+<script type="application/json" id="command-index" set:html={payload} />
+
+<script>
+  const palette = document.querySelector<HTMLElement>('[data-command-palette]');
+  const indexNode = document.getElementById('command-index');
+  if (palette && indexNode) {
+    const input = palette.querySelector<HTMLInputElement>('.command-palette__input');
+    const results = palette.querySelector<HTMLElement>('.command-palette__results');
+    const items = JSON.parse(indexNode.textContent || '[]') as Array<{
+      title: string;
+      href: string;
+      type: string;
+      keywords?: string;
+    }>;
+    let previousFocus: HTMLElement | null = null;
+    let activeIndex = 0;
+    let visible: typeof items = [];
+
+    const typeLabel: Record<string, string> = {
+      section: '章节',
+      project: '项目',
+      note: '笔记',
+      profile: '主页',
+    };
+
+    const score = (item: (typeof items)[number], query: string) => {
+      const haystack = `${item.title} ${item.keywords ?? ''}`.toLowerCase();
+      if (!query) return item.type === 'section' ? 2 : 1;
+      if (item.title.toLowerCase() === query) return 100;
+      if (item.title.toLowerCase().startsWith(query)) return 50;
+      if (haystack.includes(query)) return 20;
+      return query.split(/\s+/).every((word) => haystack.includes(word)) ? 10 : -1;
+    };
+
+    const render = () => {
+      if (!results || !input) return;
+      const query = input.value.trim().toLowerCase();
+      visible = items
+        .map((item, order) => ({ item, rank: score(item, query), order }))
+        .filter((entry) => entry.rank >= 0)
+        .sort((a, b) => b.rank - a.rank || a.order - b.order)
+        .slice(0, 8)
+        .map((entry) => entry.item);
+      activeIndex = Math.min(activeIndex, Math.max(visible.length - 1, 0));
+      results.replaceChildren();
+      if (!visible.length) {
+        const empty = document.createElement('p');
+        empty.className = 'command-palette__empty';
+        empty.textContent = '没有找到匹配内容';
+        results.appendChild(empty);
+        return;
+      }
+      visible.forEach((item, index) => {
+        const link = document.createElement('a');
+        link.className = 'command-result' + (index === activeIndex ? ' is-active' : '');
+        link.href = item.href;
+        link.setAttribute('role', 'option');
+        link.setAttribute('aria-selected', index === activeIndex ? 'true' : 'false');
+        const title = document.createElement('span');
+        title.className = 'command-result__title';
+        title.textContent = item.title;
+        const kind = document.createElement('span');
+        kind.className = 'command-result__type';
+        kind.textContent = typeLabel[item.type] ?? item.type;
+        link.append(title, kind);
+        results.appendChild(link);
+      });
+    };
+
+    const updateActive = (nextIndex: number) => {
+      if (!visible.length || !results) return;
+      activeIndex = (nextIndex + visible.length) % visible.length;
+      results.querySelectorAll('.command-result').forEach((item, index) => {
+        const active = index === activeIndex;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) item.scrollIntoView({ block: 'nearest' });
+      });
+    };
+
+    const openPalette = () => {
+      previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      palette.hidden = false;
+      document.body.classList.add('command-palette-open');
+      if (input) input.value = '';
+      activeIndex = 0;
+      render();
+      requestAnimationFrame(() => {
+        palette.classList.add('is-open');
+        input?.focus();
+      });
+    };
+
+    const closePalette = () => {
+      palette.classList.remove('is-open');
+      document.body.classList.remove('command-palette-open');
+      window.setTimeout(() => {
+        palette.hidden = true;
+      }, 160);
+      previousFocus?.focus();
+    };
+
+    document.querySelectorAll('[data-command-open]').forEach((button) => {
+      button.addEventListener('click', openPalette);
+    });
+    palette.querySelectorAll('[data-command-close]').forEach((node) => {
+      node.addEventListener('click', closePalette);
+    });
+    input?.addEventListener('input', () => {
+      activeIndex = 0;
+      render();
+    });
+    results?.addEventListener('mousemove', (event) => {
+      const target = (event.target as HTMLElement).closest('.command-result');
+      if (!target || !results) return;
+      const index = [...results.querySelectorAll('.command-result')].indexOf(target);
+      if (index >= 0) updateActive(index);
+    });
+    document.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement | null;
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (event.key === '/' && !typing && palette.hidden) {
+        event.preventDefault();
+        openPalette();
+        return;
+      }
+      if (palette.hidden) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closePalette();
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        updateActive(activeIndex + 1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        updateActive(activeIndex - 1);
+      } else if (event.key === 'Enter' && visible[activeIndex]) {
+        event.preventDefault();
+        window.location.href = visible[activeIndex].href;
+      }
+    });
+  }
+</script>
