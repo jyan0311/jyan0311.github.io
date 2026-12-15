@@ -12,12 +12,12 @@ import {
 import {
   basePath,
   formatDate,
-  getNavigationTags,
-  getPostTags,
   getPostDescription,
+  getPostTags,
+  getPostTitle,
   getPostUrl,
-  getTagUrl,
   getPrimaryTopic,
+  getTagUrl,
   getTopicEntries,
   isRenderablePost,
   isPublicPost,
@@ -32,11 +32,11 @@ const postsBySlug = new Map<string, (typeof posts)[number]>(
 const featuredPosts = posts.filter((post) => post.data.featured).slice(0, 4);
 const featuredSlugs = new Set(featuredPosts.map((post) => post.slug));
 const recentPosts = posts.filter((post) => !featuredSlugs.has(post.slug)).slice(0, 6);
+const shownNoteCount = featuredPosts.length + recentPosts.length;
+const remainingNoteCount = Math.max(posts.length - shownNoteCount, 0);
 const topTopics = getTopicEntries(posts);
-const tags = getNavigationTags(posts);
 const latestPost = posts[0];
 const baseUrl = basePath();
-const activeCount = researchTracks.filter((track) => track.status === 'active').length;
 
 const topicInterests: Record<string, string[]> = {
   'LLM 研究': ['LLM Distillation', 'Cross-lingual Reasoning'],
@@ -74,10 +74,8 @@ const displayDate = (date?: string) => {
   <div class="reading-progress" id="home-progress"></div>
   <SiteHeader current="about" />
 
-  <div class="home-stage site-shell">
-    <div class="home-lead">
-    <div class="home-intro">
-    <aside class="profile-rail" aria-label="个人简介">
+  <div class="acad-page site-shell">
+    <aside class="acad-sidebar" aria-label="个人简介">
       <figure class="profile-photo" data-avatar-easter tabindex="0" aria-label="头像，连续点击可解锁隐藏提示">
         <img
           src={`${baseUrl}images/profile.jpg`}
@@ -88,9 +86,6 @@ const displayDate = (date?: string) => {
       <h2 class="profile-name">{siteIdentity.name}</h2>
       <p class="profile-cn">{siteIdentity.brand}</p>
       <p class="profile-role">{siteIdentity.role}</p>
-      <ul class="profile-interests">
-        {siteIdentity.interests.map((interest) => <li>{interest}</li>)}
-      </ul>
 
       <ul class="profile-urls">
         <li>
@@ -120,33 +115,15 @@ const displayDate = (date?: string) => {
         </li>
         <li>
           <span class="profile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14l-7-3-7 3V5a2 2 0 0 1 2-2z"/></svg>
-          </span>
-          Topics
-          <span class="profile-count">{topTopics.length}</span>
-        </li>
-        <li>
-          <span class="profile-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3.5 14.4 9l5.8.5-4.4 3.8 1.4 5.6L12 16.3 6.8 18.9l1.4-5.6L3.8 9.5 9.6 9z"/></svg>
-          </span>
-          Active tracks
-          <span class="profile-count">{activeCount}</span>
-        </li>
-        <li>
-          <span class="profile-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M7 4h10v3H7zm-2 5h14v11H5zm3 3h8v2H8z"/></svg>
           </span>
           Updated
           <span class="profile-count">{displayDate(latestPost?.data.date)}</span>
         </li>
       </ul>
-
-      <div class="stack-inline">
-        {siteIdentity.stack.map((item) => <span>{item}</span>)}
-      </div>
     </aside>
 
-    <main class="academic-main">
+    <main class="acad-main">
       <section id="about-me" class="about-block">
         <p class="page-intro">{siteIdentity.about}</p>
 
@@ -156,63 +133,65 @@ const displayDate = (date?: string) => {
             <button type="button" class={`interest-tag interest-tag--${index}`} data-interest={interest}>{interest}</button>
           ))}
         </div>
+
+        <div class="research-outlook">
+          <p class="interest-label">Long-term interest</p>
+          <h1>{siteIdentity.longTermTitle}</h1>
+          <p>{siteIdentity.longTerm}</p>
+        </div>
       </section>
-    </main>
-    </div>
 
-      <div class="research-outlook">
-        <p class="interest-label">Long-term interest</p>
-        <h1>{siteIdentity.longTermTitle}</h1>
-        <p>{siteIdentity.longTerm}</p>
-      </div>
-    </div>
-
-      <div class="home-orbit" aria-hidden="true">
-        <canvas data-orbit></canvas>
-      </div>
-
-      <section id="research" class="section home-research">
+      <section id="research" class="acad-section">
         <div class="section-head">
           <h2>Research</h2>
         </div>
-        <div class="track-grid" id="research-list">
+        <div class="entry-list">
           {focusTracks.map((track) => (
             <article
-              class="track-tile"
+              class="entry-card"
               id={`research-${track.id}`}
               data-status={track.status}
               data-interests={track.interests.join('|')}
             >
-              <div class="pub-badges">
+              <div class="entry-badges">
                 <span class="venue-badge" data-status={track.status}>{statusLabel[track.status]}</span>
                 <span>{track.keywords[0]}</span>
               </div>
               <h3>{track.title}</h3>
-              <p class="pub-question">{track.question}</p>
+              <p class="entry-lead">{track.question}</p>
+              <p>{track.summary}</p>
               <div class="chip-row">
-                {track.keywords.slice(0, 3).map((keyword) => <span>{keyword}</span>)}
+                {track.keywords.map((keyword) => <span>{keyword}</span>)}
               </div>
+              {track.related.length > 0 && (
+                <p class="entry-links">
+                  {track.related.map((post, index) => (
+                    <>
+                      {index > 0 && <span aria-hidden="true"> / </span>}
+                      <a href={getPostUrl(post)}>{getPostTitle(post)}</a>
+                    </>
+                  ))}
+                </p>
+              )}
             </article>
           ))}
         </div>
       </section>
-  </div>
 
-  <div class="home-rest site-shell">
-    <main class="academic-main">
-      <section id="notes" class="section">
+      <section id="notes" class="acad-section">
         <div class="section-head section-head-row">
           <h2>Notes</h2>
-          <a class="text-link" href={`${baseUrl}collections`}>Collections</a>
+          <a class="text-link" href={`${baseUrl}collections`}>全部 {posts.length} 篇</a>
         </div>
-        <div class="pub-list">
+        <p class="notes-scope">首页展示精选和近期 {shownNoteCount} 篇，完整笔记在合集里。</p>
+        <div class="entry-list">
           {featuredPosts.map((post) => (
-            <article class="pub-card" data-interests={noteInterests(post).join('|')}>
-              <div class="pub-badges">
+            <article class="entry-card" data-interests={noteInterests(post).join('|')}>
+              <div class="entry-badges">
                 <span class="venue-badge">{displayDate(post.data.date)}</span>
                 <span>{getPrimaryTopic(post)}</span>
               </div>
-              <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
+              <h3><a href={getPostUrl(post)}>{getPostTitle(post)}</a></h3>
               <p>{getPostDescription(post)}</p>
               <div class="chip-row">
                 {getPostTags(post).slice(0, 4).map((tag) => (
@@ -235,29 +214,38 @@ const displayDate = (date?: string) => {
                       <a href={getTagUrl(tag)}>{tag}</a>
                     ))}
                   </div>
-                  <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
+                  <h3><a href={getPostUrl(post)}>{getPostTitle(post)}</a></h3>
                   <p>{getPostDescription(post)}</p>
                 </div>
               </article>
             ))}
           </div>
         )}
+
+        {remainingNoteCount > 0 && (
+          <p class="notes-more">
+            还有 {remainingNoteCount} 篇笔记未在首页列出。
+            <a href={`${baseUrl}collections`}>查看全部 {posts.length} 篇</a>
+          </p>
+        )}
       </section>
 
-      <section id="projects" class="section">
+      <section id="projects" class="acad-section">
         <div class="section-head">
           <h2>Projects</h2>
         </div>
-        <div class="project-grid">
+        <div class="entry-list">
           {siteProjects.map((project) => (
-            <article class="project-card" data-interests={(projectInterests[project.title] ?? []).join('|')}>
-              <p class="mono-label">{project.venue}</p>
+            <article class="entry-card" data-interests={(projectInterests[project.title] ?? []).join('|')}>
+              <div class="entry-badges">
+                <span class="venue-badge">{project.venue}</span>
+              </div>
               <h3>{project.title}</h3>
               <p>{project.summary}</p>
               <div class="chip-row">
                 {project.tags.map((tag) => <span>{tag}</span>)}
               </div>
-              <p class="pub-links">
+              <p class="entry-links">
                 {project.links.map((link) => (
                   <a href={link.href} target="_blank" rel="noreferrer">{link.label}</a>
                 ))}
@@ -267,25 +255,25 @@ const displayDate = (date?: string) => {
         </div>
       </section>
 
-      <section id="education" class="section">
+      <section id="education" class="acad-section">
         <div class="section-head">
           <h2>Education</h2>
         </div>
-        <div class="edu-list">
+        <div class="entry-list">
           {siteEducation.map((item) => (
-            <article class="edu-row">
-              <p class="mono-label">{item.when}</p>
-              <div>
-                <h3>{item.degree}</h3>
-                <p>{item.school}</p>
-                <p class="muted">{item.detail}</p>
+            <article class="entry-card">
+              <div class="entry-badges">
+                <span class="venue-badge">{item.when}</span>
               </div>
+              <h3>{item.degree}</h3>
+              <p class="entry-lead">{item.school}</p>
+              <p>{item.detail}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section id="topics" class="section">
+      <section id="topics" class="acad-section">
         <div class="section-head">
           <h2>Topics</h2>
         </div>
@@ -295,17 +283,6 @@ const displayDate = (date?: string) => {
               <span>{topic}</span>
               <span class="mono-label">{group.length}</span>
             </a>
-          ))}
-        </div>
-      </section>
-
-      <section id="tags" class="section">
-        <div class="section-head">
-          <h2>Tags</h2>
-        </div>
-        <div class="tag-cloud">
-          {tags.map(({ tag, count }) => (
-            <a href={getTagUrl(tag)}>{tag}<span>{count}</span></a>
           ))}
         </div>
       </section>
@@ -358,9 +335,6 @@ const displayDate = (date?: string) => {
       button.classList.toggle('is-active', selected);
       button.setAttribute('aria-pressed', selected ? 'true' : 'false');
     });
-    if (interest) {
-      document.getElementById('research')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
   };
 
   buttons.forEach((button) => {
@@ -370,139 +344,6 @@ const displayDate = (date?: string) => {
       applyFilter(activeInterest === interest ? '' : interest);
     });
   });
-
-  const orbit = document.querySelector<HTMLCanvasElement>('[data-orbit]');
-  if (orbit) {
-    const context = orbit.getContext('2d');
-    const desktop = window.matchMedia('(min-width: 901px)');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '30, 63, 102';
-    const pointer = { x: 0.5, y: 0.5 };
-    let width = 0;
-    let height = 0;
-    let frame = 0;
-    let started = performance.now();
-
-    const resizeOrbit = () => {
-      if (!context || !desktop.matches) return;
-      const host = orbit.parentElement ?? orbit;
-      const rect = host.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width;
-      height = rect.height;
-      orbit.width = Math.max(1, Math.floor(width * ratio));
-      orbit.height = Math.max(1, Math.floor(height * ratio));
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
-
-    const drawOrbit = (now: number) => {
-      if (!context || !desktop.matches || width < 8 || height < 8) return;
-      const time = reduceMotion.matches ? 0 : (now - started) / 1000;
-      context.clearRect(0, 0, width, height);
-
-      const cx = width * (0.62 + (pointer.x - 0.5) * 0.05);
-      const cy = height * (0.42 + (pointer.y - 0.5) * 0.08);
-      const rings = [
-        { rx: width * 0.44, ry: Math.max(22, height * 0.36), spin: 0.18, tilt: -0.28 },
-        { rx: width * 0.32, ry: Math.max(16, height * 0.26), spin: -0.27, tilt: 0.42 },
-        { rx: width * 0.2, ry: Math.max(12, height * 0.17), spin: 0.41, tilt: -0.12 },
-      ];
-
-      const wash = context.createRadialGradient(cx, cy, 8, cx, cy, Math.max(width, height) * 0.48);
-      wash.addColorStop(0, `rgba(${accent}, 0.07)`);
-      wash.addColorStop(1, `rgba(${accent}, 0)`);
-      context.fillStyle = wash;
-      context.fillRect(0, 0, width, height);
-
-      for (let i = 0; i < 42; i += 1) {
-        const x = ((i * 97) % 1000) / 1000 * width + Math.sin(time * 0.22 + i) * 10;
-        const y = ((i * 53) % 1000) / 1000 * height + Math.cos(time * 0.18 + i * 0.7) * 8;
-        context.fillStyle = i % 5 === 0 ? `rgba(${accent}, 0.28)` : 'rgba(28, 25, 23, 0.12)';
-        context.fillRect(x, y, 1.2, 1.2);
-      }
-
-      context.strokeStyle = `rgba(${accent}, 0.14)`;
-      context.lineWidth = 1;
-      context.beginPath();
-      context.moveTo(cx, 8);
-      context.lineTo(cx, height - 8);
-      context.moveTo(cx - width * 0.46, cy);
-      context.lineTo(cx + width * 0.42, cy);
-      context.stroke();
-
-      rings.forEach((ring, index) => {
-        context.save();
-        context.translate(cx, cy);
-        context.rotate(ring.tilt + time * ring.spin * 0.15);
-        context.beginPath();
-        context.ellipse(0, 0, ring.rx, ring.ry, 0, 0, Math.PI * 2);
-        context.strokeStyle = `rgba(${accent}, ${0.3 + index * 0.06})`;
-        context.lineWidth = index === 0 ? 1.15 : 1;
-        context.stroke();
-        if (index === 0) {
-          for (let tick = 0; tick < 28; tick += 1) {
-            const angle = tick * (Math.PI * 2 / 28) + time * 0.08;
-            const inner = tick % 7 === 0 ? 0.94 : 0.97;
-            context.beginPath();
-            context.moveTo(Math.cos(angle) * ring.rx * inner, Math.sin(angle) * ring.ry * inner);
-            context.lineTo(Math.cos(angle) * ring.rx * 1.03, Math.sin(angle) * ring.ry * 1.03);
-            context.strokeStyle = `rgba(${accent}, 0.3)`;
-            context.stroke();
-          }
-        }
-        context.restore();
-      });
-
-      for (let i = 0; i < 12; i += 1) {
-        const ring = rings[i % rings.length];
-        const speed = 0.32 + (i % 3) * 0.11;
-        const angle = time * speed + i * 0.72;
-        const tilt = ring.tilt + time * ring.spin * 0.15;
-        const place = (a: number) => ({
-          x: cx + Math.cos(a) * ring.rx * Math.cos(tilt) - Math.sin(a) * ring.ry * Math.sin(tilt),
-          y: cy + Math.cos(a) * ring.rx * Math.sin(tilt) + Math.sin(a) * ring.ry * Math.cos(tilt),
-        });
-        const head = place(angle);
-        const tail = place(angle - 0.28);
-        context.beginPath();
-        context.moveTo(tail.x, tail.y);
-        context.lineTo(head.x, head.y);
-        context.strokeStyle = `rgba(${accent}, 0.3)`;
-        context.lineWidth = 1;
-        context.stroke();
-        context.beginPath();
-        context.arc(head.x, head.y, i % 4 === 0 ? 2.4 : 1.5, 0, Math.PI * 2);
-        context.fillStyle = i % 2 === 0 ? `rgba(${accent}, 0.74)` : 'rgba(28, 25, 23, 0.38)';
-        context.fill();
-      }
-
-      const scan = ((time * 28) % (width + 80)) - 40;
-      const gradient = context.createLinearGradient(scan - 28, 0, scan + 28, 0);
-      gradient.addColorStop(0, `rgba(${accent}, 0)`);
-      gradient.addColorStop(0.5, `rgba(${accent}, 0.18)`);
-      gradient.addColorStop(1, `rgba(${accent}, 0)`);
-      context.fillStyle = gradient;
-      context.fillRect(scan - 28, 0, 56, height);
-
-      if (!reduceMotion.matches) frame = window.requestAnimationFrame(drawOrbit);
-    };
-
-    const startOrbit = () => {
-      window.cancelAnimationFrame(frame);
-      if (!desktop.matches) return;
-      resizeOrbit();
-      started = performance.now();
-      drawOrbit(started);
-    };
-
-    startOrbit();
-    desktop.addEventListener('change', startOrbit);
-    window.addEventListener('resize', startOrbit);
-    window.addEventListener('pointermove', (event) => {
-      pointer.x = event.clientX / window.innerWidth;
-      pointer.y = event.clientY / window.innerHeight;
-    }, { passive: true });
-  }
 
   const avatar = document.querySelector<HTMLElement>('[data-avatar-easter]');
   const toast = document.querySelector<HTMLElement>('[data-achievement-toast]');

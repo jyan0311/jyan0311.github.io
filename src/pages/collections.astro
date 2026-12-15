@@ -8,6 +8,7 @@ import {
   formatDate,
   getPostDescription,
   getPostTags,
+  getPostTitle,
   getPostUrl,
   getTagUrl,
   getSeriesGroups,
@@ -65,7 +66,7 @@ const baseUrl = basePath();
                             <a href={getTagUrl(tag)}>{tag}</a>
                           ))}
                         </div>
-                        <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
+                        <h3><a href={getPostUrl(post)}>{getPostTitle(post)}</a></h3>
                         <p>{getPostDescription(post)}</p>
                       </div>
                     </article>

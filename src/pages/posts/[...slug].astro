@@ -5,6 +5,7 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import {
   formatDate,
   getPostDescription,
+  getPostTitle,
   getPostTags,
   getTagUrl,
   isRenderablePost,
@@ -24,7 +25,7 @@ const { Content, headings } = await post.render();
 const visibleHeadings = headings.filter((heading) => heading.depth > 1 && heading.depth <= 3 && heading.slug !== 'footnote-label');
 ---
 
-<Layout title={post.data.title} description={getPostDescription(post)}>
+<Layout title={getPostTitle(post)} description={getPostDescription(post)}>
   <div class="reading-progress" id="progress-bar"></div>
   <SiteHeader />
 
@@ -32,14 +33,15 @@ const visibleHeadings = headings.filter((heading) => heading.depth > 1 && headin
     <div class="article-layout">
       <aside class="toc-panel" aria-label="文章目录">
         {visibleHeadings.length > 0 && (
-          <>
+          <details class="toc-details">
+            <summary>本页目录</summary>
             <p class="eyebrow">On this page</p>
             <nav>
               {visibleHeadings.map((heading) => (
                 <a class={`depth-${heading.depth}`} href={`#${heading.slug}`}>{heading.text}</a>
               ))}
             </nav>
-          </>
+          </details>
         )}
       </aside>
 
@@ -50,7 +52,7 @@ const visibleHeadings = headings.filter((heading) => heading.depth > 1 && headin
               <a href={getTagUrl(tag)}>{tag}</a>
             ))}
           </div>
-          <h1>{post.data.title}</h1>
+          <h1>{getPostTitle(post)}</h1>
           <div class="article-meta">
             <time>{formatDate(post.data.date)}</time>
             {post.data.featured && <span>Featured</span>}
@@ -80,6 +82,15 @@ const visibleHeadings = headings.filter((heading) => heading.depth > 1 && headin
 
   window.addEventListener('scroll', updateProgress, { passive: true });
   updateProgress();
+
+  const tocDetails = document.querySelector<HTMLDetailsElement>('.toc-details');
+  const desktopToc = window.matchMedia('(min-width: 901px)');
+  const syncToc = () => {
+    if (!tocDetails) return;
+    tocDetails.open = desktopToc.matches;
+  };
+  syncToc();
+  desktopToc.addEventListener('change', syncToc);
 
   const buildCitationRail = () => {
     const article = document.querySelector('.article-prose');

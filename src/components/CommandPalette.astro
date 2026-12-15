@@ -5,6 +5,7 @@ import {
   basePath,
   getPostDescription,
   getPostTags,
+  getPostTitle,
   getPostUrl,
   getPrimaryTopic,
   getTagUrl,
@@ -44,7 +45,7 @@ const items = [
     keywords: `topic collection ${topic}`,
   })),
   ...posts.map((post) => ({
-    title: post.data.title,
+    title: getPostTitle(post),
     href: getPostUrl(post),
     type: 'note',
     keywords: `${getPrimaryTopic(post)} ${getPostTags(post).join(' ')} ${getPostDescription(post)}`,

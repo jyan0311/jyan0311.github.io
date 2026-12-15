@@ -9,6 +9,7 @@ import {
   getNavigationTags,
   getPostTags,
   getPostDescription,
+  getPostTitle,
   getPostUrl,
   getTagUrl,
   isRenderablePost,
@@ -58,7 +59,7 @@ const fallbackTags = allTags.filter((item: string) => item !== tag).slice(0, 18)
                   <a class={postTag === tag ? 'active' : ''} href={getTagUrl(postTag)}>{postTag}</a>
                 ))}
               </div>
-              <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
+              <h3><a href={getPostUrl(post)}>{getPostTitle(post)}</a></h3>
               <p>{getPostDescription(post)}</p>
             </div>
           </article>

@@ -148,6 +148,9 @@ export const getTopicEntries = (posts: PostEntry[]) =>
       aTopic.localeCompare(bTopic, 'zh-CN'),
   );
 
+export const getPostTitle = (post: PostEntry) =>
+  (post.data.title || '未命名笔记').replace(/^#+\s*/, '');
+
 export const getPostDescription = (post: PostEntry) =>
   post.data.description || '这是一篇尚未整理摘要的原始笔记。';
 
