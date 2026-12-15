@@ -48,7 +48,7 @@ a { color: inherit; text-decoration: none; }
 
 .site-shell,
 .article-shell {
-  width: min(1180px, calc(100% - 40px));
+  width: calc(100% - clamp(40px, 4.5vw, 96px));
   margin: 0 auto;
 }
 
@@ -205,6 +205,25 @@ a { color: inherit; text-decoration: none; }
   align-items: start;
 }
 
+@media (min-width: 1600px) {
+  .home-stage {
+    grid-template-columns: 280px minmax(0, 1fr);
+    column-gap: 56px;
+  }
+
+  .home-stage .page-intro {
+    max-width: 62rem;
+  }
+
+  .home-stage .research-outlook p {
+    max-width: 68rem;
+  }
+
+  .home-rest .pub-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .home-lead {
   display: contents;
 }
@@ -285,6 +304,13 @@ a { color: inherit; text-decoration: none; }
   z-index: 1;
   margin-top: 22px;
   padding: 0;
+}
+
+@media (min-width: 901px) and (min-height: 1100px) {
+  .home-stage .home-research {
+    align-self: start;
+    margin-top: 36px;
+  }
 }
 
 .home-research .section-head h2 {
@@ -1793,7 +1819,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .article-shell {
-  width: min(1500px, calc(100% - 32px));
+  width: min(1500px, calc(100% - clamp(32px, 4vw, 72px)));
 }
 
 .article-layout {
