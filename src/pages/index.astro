@@ -1,7 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import { researchTracks, siteIdentity, statusLabel } from '../data/research';
+import SiteHeader from '../components/SiteHeader.astro';
+import {
+  researchTracks,
+  siteEducation,
+  siteIdentity,
+  siteProjects,
+  statusLabel,
+} from '../data/research';
 import {
   basePath,
   formatDate,
@@ -22,7 +29,7 @@ const posts = sortByDateDesc(allPosts);
 const postsBySlug = new Map<string, (typeof posts)[number]>(
   posts.map((post) => [post.slug, post]),
 );
-const featuredPosts = posts.filter((post) => post.data.featured).slice(0, 3);
+const featuredPosts = posts.filter((post) => post.data.featured).slice(0, 4);
 const recentPosts = posts.slice(0, 8);
 const topTopics = getTopicEntries(posts);
 const tags = getNavigationTags(posts);
@@ -37,101 +44,139 @@ const focusTracks = researchTracks.map((track) => {
     .slice(0, 3);
   return { ...track, related };
 });
+
+const newsDate = (date?: string) => {
+  const formatted = formatDate(date);
+  if (formatted === 'Undated') return formatted;
+  return formatted.replaceAll('/', '.');
+};
+
+const newsItems = recentPosts.slice(0, 5).map((post) => ({
+  date: newsDate(post.data.date),
+  title: post.data.title,
+  href: getPostUrl(post),
+  topic: getPrimaryTopic(post),
+}));
 ---
 
 <Layout title={siteIdentity.title} description={siteIdentity.description}>
-  <main class="site">
-    <header class="topbar site-shell">
-      <a class="brand" href={baseUrl}>
-        {siteIdentity.name}
-        <span>/</span>
-        {siteIdentity.brand}
-      </a>
-      <nav class="nav-links" aria-label="主导航">
-        <a href="#research">Research</a>
-        <a href="#notes">Notes</a>
-        <a href={`${baseUrl}collections`}>Collections</a>
-        <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
-      </nav>
-    </header>
+  <SiteHeader current="about" />
 
-    <section class="hero site-shell" aria-label="个人品牌">
-      <div class="hero-main">
-        <p class="mono-label">{siteIdentity.role}</p>
-        <h1>{siteIdentity.brand}</h1>
-        <p class="hero-lead">{siteIdentity.heroLead}</p>
-        <p class="hero-text">{siteIdentity.heroBody}</p>
+  <div class="academic-shell site-shell">
+    <aside class="profile-rail" aria-label="个人简介">
+      <figure class="profile-photo">
+        <img
+          src={`${baseUrl}images/profile.jpg`}
+          alt="杨几安"
+          data-fallback={`${baseUrl}images/usagi-face.png`}
+        />
+      </figure>
+      <h2 class="profile-name">{siteIdentity.name}</h2>
+      <p class="profile-cn">{siteIdentity.brand}</p>
+      <p class="profile-role">{siteIdentity.role}</p>
+      <p class="profile-interests">{siteIdentity.interests.join(' · ')}</p>
 
-        <p class="focus-line" aria-live="polite">
-          <span class="mono-label">Focus</span>
-          <span
-            class="focus-typed"
-            data-lines={JSON.stringify(siteIdentity.rotatingFocus)}
-          >{siteIdentity.rotatingFocus[0]}</span>
-        </p>
+      <ul class="profile-meta">
+        <li>{siteIdentity.location}</li>
+        <li>{siteIdentity.availability}</li>
+        <li>
+          <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
+        </li>
+        <li>
+          <a href={`${baseUrl}collections`}>Research notes</a>
+        </li>
+      </ul>
 
-        <div class="hero-links">
-          <a href="#research">Current research →</a>
-          <a href="#notes">Notes →</a>
-          <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub →</a>
+      <dl class="profile-stats">
+        <div>
+          <dt>Notes</dt>
+          <dd>{posts.length}</dd>
         </div>
-      </div>
-
-      <aside class="hero-side" aria-label="概览">
-        <figure class="avatar">
-          <img
-            src={`${baseUrl}images/profile.jpg`}
-            alt="杨几安"
-            data-fallback={`${baseUrl}images/usagi-face.png`}
-          />
-        </figure>
-        <p class="side-tagline">{siteIdentity.tagline}</p>
-        <dl class="stat-list">
-          <div>
-            <dt>Active</dt>
-            <dd>{activeCount}</dd>
-          </div>
-          <div>
-            <dt>Notes</dt>
-            <dd>{posts.length}</dd>
-          </div>
-          <div>
-            <dt>Topics</dt>
-            <dd>{topTopics.length}</dd>
-          </div>
-          <div>
-            <dt>Updated</dt>
-            <dd>{formatDate(latestPost?.data.date)}</dd>
-          </div>
-        </dl>
-        <p class="mono-label side-meta">
-          {siteIdentity.location}
-          <span>·</span>
-          {siteIdentity.availability}
-        </p>
-        <div class="stack-inline">
-          {siteIdentity.stack.map((item) => <span>{item}</span>)}
+        <div>
+          <dt>Topics</dt>
+          <dd>{topTopics.length}</dd>
         </div>
-      </aside>
-    </section>
+        <div>
+          <dt>Active</dt>
+          <dd>{activeCount}</dd>
+        </div>
+        <div>
+          <dt>Updated</dt>
+          <dd>{newsDate(latestPost?.data.date)}</dd>
+        </div>
+      </dl>
 
-    <section id="research" class="section site-shell">
-      <div class="section-head">
-        <p class="mono-label">01 / Research</p>
-        <h2>当前研究</h2>
+      <div class="stack-inline">
+        {siteIdentity.stack.map((item) => <span>{item}</span>)}
       </div>
+    </aside>
 
-      <div class="track-list">
-        {focusTracks.map((track, index) => (
-          <article class="track-row" id={`research-${track.id}`} data-status={track.status}>
-            <div class="track-index">{String(index + 1).padStart(2, '0')}</div>
-            <div class="track-body">
-              <div class="track-title-row">
-                <h3>{track.title}</h3>
-                <span class="status">{statusLabel[track.status]}</span>
+    <main class="academic-main">
+      <section id="about-me" class="about-block">
+        <p class="about-kicker">About me</p>
+        <p class="about-intro">{siteIdentity.about}</p>
+
+        <p class="mono-label">Research interests</p>
+        <div class="interest-pills" aria-label="按研究方向筛选">
+          {siteIdentity.interests.map((interest) => (
+            <button type="button" data-interest={interest}>{interest}</button>
+          ))}
+        </div>
+        <p class="filter-hint" id="filter-hint">点选兴趣可筛选下方研究线。再点一次取消。</p>
+
+        <div class="callout">
+          <p class="mono-label">Long-term interest</p>
+          <h1>{siteIdentity.longTermTitle}</h1>
+          <p>{siteIdentity.longTerm}</p>
+          <p class="callout-links">
+            {focusTracks.map((track, index) => (
+              <>
+                {index > 0 && <span class="sep"> / </span>}
+                <a href={`#research-${track.id}`}>{track.title}</a>
+              </>
+            ))}
+          </p>
+        </div>
+      </section>
+
+      <section id="news" class="section">
+        <div class="section-head">
+          <p class="mono-label">News</p>
+          <h2>动态</h2>
+        </div>
+        <ul class="news-list">
+          {newsItems.map((item) => (
+            <li>
+              <time>{item.date}</time>
+              <div>
+                <a href={item.href}>{item.title}</a>
+                <span class="news-topic">{item.topic}</span>
               </div>
-              <p class="track-question">{track.question}</p>
-              <p class="track-summary">{track.summary}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="research" class="section">
+        <div class="section-head">
+          <p class="mono-label">Research</p>
+          <h2>当前研究</h2>
+        </div>
+        <div class="pub-list" id="research-list">
+          {focusTracks.map((track) => (
+            <article
+              class="pub-card"
+              id={`research-${track.id}`}
+              data-status={track.status}
+              data-interests={track.interests.join('|')}
+            >
+              <div class="pub-badges">
+                <span data-status={track.status}>{statusLabel[track.status]}</span>
+                <span>{track.keywords[0]}</span>
+              </div>
+              <h3>{track.title}</h3>
+              <p class="pub-question">{track.question}</p>
+              <p>{track.summary}</p>
               <div class="chip-row">
                 {track.keywords.map((keyword) => <span>{keyword}</span>)}
               </div>
@@ -144,93 +189,137 @@ const focusTracks = researchTracks.map((track) => {
                   ))}
                 </ul>
               )}
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    {featuredPosts.length > 0 && (
-      <section class="section site-shell">
-        <div class="section-head">
-          <p class="mono-label">02 / Featured</p>
-          <h2>入口笔记</h2>
+            </article>
+          ))}
         </div>
-        <div class="feature-list">
+        <p class="filter-empty" id="filter-empty" hidden>没有匹配这条兴趣的研究线。</p>
+      </section>
+
+      <section id="notes" class="section">
+        <div class="section-head section-head-row">
+          <div>
+            <p class="mono-label">Notes</p>
+            <h2>精选笔记</h2>
+          </div>
+          <a class="text-link" href={`${baseUrl}collections`}>All collections →</a>
+        </div>
+        <div class="pub-list">
           {featuredPosts.map((post) => (
-            <a class="feature-row" href={getPostUrl(post)}>
-              <span class="mono-label">{formatDate(post.data.date)}</span>
-              <strong>{post.data.title}</strong>
-              <span>{getPostDescription(post)}</span>
+            <article class="pub-card">
+              <div class="pub-badges">
+                <span>{newsDate(post.data.date)}</span>
+                <span>{getPrimaryTopic(post)}</span>
+              </div>
+              <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
+              <p>{getPostDescription(post)}</p>
+              <div class="chip-row">
+                {getPostTags(post).slice(0, 4).map((tag) => (
+                  <a href={getTagUrl(tag)}>{tag}</a>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="note-list recent-notes">
+          {recentPosts.map((post) => (
+            <article class="note-row">
+              <time class="mono-label">{formatDate(post.data.date)}</time>
+              <div>
+                <div class="chip-row compact">
+                  <span class="topic-pill">{getPrimaryTopic(post)}</span>
+                  {getPostTags(post).slice(0, 2).map((tag) => (
+                    <a href={getTagUrl(tag)}>{tag}</a>
+                  ))}
+                </div>
+                <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
+                <p>{getPostDescription(post)}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="projects" class="section">
+        <div class="section-head">
+          <p class="mono-label">Projects</p>
+          <h2>项目与代码</h2>
+        </div>
+        <div class="project-grid">
+          {siteProjects.map((project) => (
+            <article class="project-card">
+              <p class="mono-label">{project.venue}</p>
+              <h3>{project.title}</h3>
+              <p>{project.summary}</p>
+              <div class="chip-row">
+                {project.tags.map((tag) => <span>{tag}</span>)}
+              </div>
+              <p class="pub-links">
+                {project.links.map((link) => (
+                  <a href={link.href} target="_blank" rel="noreferrer">{link.label} →</a>
+                ))}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="education" class="section">
+        <div class="section-head">
+          <p class="mono-label">Education</p>
+          <h2>教育</h2>
+        </div>
+        <div class="edu-list">
+          {siteEducation.map((item) => (
+            <article class="edu-row">
+              <p class="mono-label">{item.when}</p>
+              <div>
+                <h3>{item.degree}</h3>
+                <p>{item.school}</p>
+                <p class="muted">{item.detail}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="topics" class="section">
+        <div class="section-head">
+          <p class="mono-label">Map</p>
+          <h2>主题</h2>
+        </div>
+        <div class="topic-list">
+          {topTopics.map(([topic, group]) => (
+            <a class="topic-row" href={`${baseUrl}collections#${encodeURIComponent(topic)}`}>
+              <span>{topic}</span>
+              <span class="mono-label">{group.length}</span>
             </a>
           ))}
         </div>
       </section>
-    )}
 
-    <section id="topics" class="section site-shell">
-      <div class="section-head section-head-row">
-        <div>
-          <p class="mono-label">03 / Map</p>
-          <h2>主题</h2>
+      <section id="tags" class="section">
+        <div class="section-head">
+          <p class="mono-label">Index</p>
+          <h2>关键词</h2>
         </div>
-        <a class="text-link" href={`${baseUrl}collections`}>All collections →</a>
-      </div>
-      <div class="topic-list">
-        {topTopics.map(([topic, group]) => (
-          <a class="topic-row" href={`${baseUrl}collections#${encodeURIComponent(topic)}`}>
-            <span>{topic}</span>
-            <span class="mono-label">{group.length}</span>
-          </a>
-        ))}
-      </div>
-    </section>
+        <div class="tag-cloud">
+          {tags.map(({ tag, count }) => (
+            <a href={getTagUrl(tag)}>{tag}<span>{count}</span></a>
+          ))}
+        </div>
+      </section>
 
-    <section id="notes" class="section site-shell">
-      <div class="section-head">
-        <p class="mono-label">04 / Notes</p>
-        <h2>最近笔记</h2>
-      </div>
-      <div class="note-list">
-        {recentPosts.map((post) => (
-          <article class="note-row">
-            <time class="mono-label">{formatDate(post.data.date)}</time>
-            <div>
-              <div class="chip-row compact">
-                <span class="topic-pill">{getPrimaryTopic(post)}</span>
-                {getPostTags(post).slice(0, 2).map((tag) => (
-                  <a href={getTagUrl(tag)}>{tag}</a>
-                ))}
-              </div>
-              <h3><a href={getPostUrl(post)}>{post.data.title}</a></h3>
-              <p>{getPostDescription(post)}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section id="tags" class="section site-shell">
-      <div class="section-head">
-        <p class="mono-label">05 / Index</p>
-        <h2>关键词</h2>
-      </div>
-      <div class="tag-cloud">
-        {tags.map(({ tag, count }) => (
-          <a href={getTagUrl(tag)}>{tag}<span>{count}</span></a>
-        ))}
-      </div>
-    </section>
-
-    <footer class="site-footer site-shell">
-      <span class="mono-label">{siteIdentity.name}</span>
-      <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
-    </footer>
-  </main>
+      <footer class="site-footer">
+        <span class="mono-label">{siteIdentity.name} · Research notes</span>
+        <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
+      </footer>
+    </main>
+  </div>
 </Layout>
 
 <script>
-  document.querySelectorAll<HTMLImageElement>('.avatar img[data-fallback]').forEach((image) => {
+  document.querySelectorAll<HTMLImageElement>('.profile-photo img[data-fallback]').forEach((image) => {
     image.addEventListener('error', () => {
       const fallback = image.dataset.fallback;
       if (!fallback || image.src.endsWith(fallback)) return;
@@ -238,22 +327,33 @@ const focusTracks = researchTracks.map((track) => {
     }, { once: true });
   });
 
-  const typed = document.querySelector<HTMLElement>('.focus-typed');
-  if (typed?.dataset.lines) {
-    try {
-      const lines = JSON.parse(typed.dataset.lines) as string[];
-      let index = 0;
-      const cycle = () => {
-        index = (index + 1) % lines.length;
-        typed.style.opacity = '0';
-        window.setTimeout(() => {
-          typed.textContent = lines[index] ?? '';
-          typed.style.opacity = '1';
-        }, 180);
-      };
-      window.setInterval(cycle, 3200);
-    } catch {
-      // keep first line
-    }
-  }
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.interest-pills [data-interest]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('#research-list .pub-card')];
+  const empty = document.querySelector<HTMLElement>('#filter-empty');
+  let activeInterest = '';
+
+  const applyFilter = (interest: string) => {
+    activeInterest = interest;
+    let visible = 0;
+    cards.forEach((card) => {
+      const interests = (card.dataset.interests ?? '').split('|').filter(Boolean);
+      const show = !interest || interests.includes(interest);
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    buttons.forEach((button) => {
+      const selected = button.dataset.interest === interest && Boolean(interest);
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    if (empty) empty.hidden = visible !== 0;
+  };
+
+  buttons.forEach((button) => {
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => {
+      const interest = button.dataset.interest ?? '';
+      applyFilter(activeInterest === interest ? '' : interest);
+    });
+  });
 </script>

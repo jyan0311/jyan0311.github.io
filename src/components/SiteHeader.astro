@@ -1,0 +1,31 @@
+---
+import { siteIdentity } from '../data/research';
+import { basePath } from '../lib/posts';
+
+interface Props {
+  current?: 'about' | 'research' | 'news' | 'notes' | 'projects' | 'education' | 'collections';
+}
+
+const { current } = Astro.props;
+const baseUrl = basePath();
+---
+
+<header class="site-header">
+  <div class="site-shell site-header-inner">
+    <a class="brand" href={baseUrl}>
+      {siteIdentity.name}
+      <span>/</span>
+      {siteIdentity.brand}
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a class={current === 'about' ? 'active' : ''} href={`${baseUrl}#about-me`}>About</a>
+      <a class={current === 'research' ? 'active' : ''} href={`${baseUrl}#research`}>Research</a>
+      <a class={current === 'news' ? 'active' : ''} href={`${baseUrl}#news`}>News</a>
+      <a class={current === 'notes' ? 'active' : ''} href={`${baseUrl}#notes`}>Notes</a>
+      <a class={current === 'projects' ? 'active' : ''} href={`${baseUrl}#projects`}>Projects</a>
+      <a class={current === 'education' ? 'active' : ''} href={`${baseUrl}#education`}>Education</a>
+      <a class={current === 'collections' ? 'active' : ''} href={`${baseUrl}collections`}>Collections</a>
+      <a href={siteIdentity.github} target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </div>
+</header>

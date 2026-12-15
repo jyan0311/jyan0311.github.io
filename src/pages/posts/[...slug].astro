@@ -1,9 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import { siteIdentity } from '../../data/research';
+import SiteHeader from '../../components/SiteHeader.astro';
 import {
-  basePath,
   formatDate,
   getPostDescription,
   getPostTags,
@@ -22,24 +21,14 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await post.render();
-const baseUrl = basePath();
 const visibleHeadings = headings.filter((heading) => heading.depth > 1 && heading.depth <= 3 && heading.slug !== 'footnote-label');
 ---
 
 <Layout title={post.data.title} description={getPostDescription(post)}>
   <div class="reading-progress" id="progress-bar"></div>
+  <SiteHeader />
 
   <main class="article-shell">
-    <header class="topbar article-topbar">
-      <a class="brand" href={baseUrl}>{siteIdentity.name}<span>/</span>{siteIdentity.brand}</a>
-      <nav class="nav-links" aria-label="主导航">
-        <a href={baseUrl}>首页</a>
-        <a href={`${baseUrl}#research`}>当前研究</a>
-        <a href={`${baseUrl}collections`}>合集</a>
-        <a href={`${baseUrl}#notes`}>笔记</a>
-      </nav>
-    </header>
-
     <div class="article-layout">
       <aside class="toc-panel" aria-label="文章目录">
         {visibleHeadings.length > 0 && (
@@ -56,7 +45,7 @@ const visibleHeadings = headings.filter((heading) => heading.depth > 1 && headin
 
       <article class="article-main">
         <header class="article-header">
-          <div class="note-tags">
+          <div class="chip-row compact">
             {getPostTags(post).map((tag) => (
               <a href={getTagUrl(tag)}>{tag}</a>
             ))}

@@ -1,9 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
 import { siteIdentity } from '../../data/research';
 import {
-  basePath,
   formatDate,
   getAllTags,
   getNavigationTags,
@@ -32,23 +32,13 @@ export async function getStaticPaths() {
 }
 
 const { tag, posts, allTags } = Astro.props;
-const baseUrl = basePath();
 const relatedTags = getNavigationTags(posts, 18).filter(({ tag: item }) => item !== tag);
 const fallbackTags = allTags.filter((item: string) => item !== tag).slice(0, 18);
 ---
 
 <Layout title={`${tag} | ${siteIdentity.title}`} description={`标签 ${tag} 下的研究笔记。`}>
+  <SiteHeader />
   <main class="site-shell">
-    <header class="topbar">
-      <a class="brand" href={baseUrl}>{siteIdentity.name}<span>/</span>{siteIdentity.brand}</a>
-      <nav class="nav-links" aria-label="主导航">
-        <a href={baseUrl}>首页</a>
-        <a href={`${baseUrl}#research`}>当前研究</a>
-        <a href={`${baseUrl}collections`}>合集</a>
-        <a href={`${baseUrl}#tags`}>标签</a>
-      </nav>
-    </header>
-
     <section class="page-hero">
       <p class="eyebrow">Tag</p>
       <h1>{tag}</h1>
@@ -63,7 +53,7 @@ const fallbackTags = allTags.filter((item: string) => item !== tag).slice(0, 18)
               <time>{formatDate(post.data.date)}</time>
             </div>
             <div>
-              <div class="note-tags">
+              <div class="chip-row compact">
                 {getPostTags(post).slice(0, 4).map((postTag: string) => (
                   <a class={postTag === tag ? 'active' : ''} href={getTagUrl(postTag)}>{postTag}</a>
                 ))}
